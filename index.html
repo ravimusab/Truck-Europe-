@@ -1,335 +1,207 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b1d33">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
-<title>Routier d'Europe</title>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1B3A">
+<title>Parole et Foyer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-html,body{margin:0;height:100%;background:#0b1d33;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif;color:#fff}
-canvas{position:fixed;inset:0;width:100%;height:100%}
-.b,#WH{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));display:none;touch-action:none;border-radius:50%;align-items:center;justify-content:center}
-.b{width:84px;height:84px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);font-size:32px}.b.on{background:rgba(255,255,255,.5)}
-body.play.c0 #L,body.play.c0 #R,body.play #B,body.play #G,body.play #P,body.play #C,body.play.c2 #Z,body.play.night #F,body.play #V{display:flex}
-body.play.auto #G{display:none}body.play.c1 #WH{display:block}
-#L{left:14px}#R{left:112px}#B{right:124px}#G{right:14px;width:98px;height:98px;background:rgba(40,200,90,.3)}
-#C{left:50%;margin-left:32px;top:44px;bottom:auto;width:44px;height:44px;font-size:18px}#Z{left:50%;margin-left:-76px;top:44px;bottom:auto;width:44px;height:44px;font-size:18px}#F{left:50%;margin-left:86px;top:44px;bottom:auto;width:44px;height:44px;font-size:18px}#rot{position:fixed;top:0;left:0;right:0;background:#e8a317;color:#000;text-align:center;padding:8px;font-weight:bold;display:none;z-index:9;pointer-events:none}@media (orientation:portrait){#rot{display:block}}
-body.play .k{display:flex}body.dock .b,body.dock #WH{display:none!important}.g3{grid-template-columns:1fr 1fr 1fr}.g3 button.m{font-size:14px;padding:10px 6px}
-.k{width:40px;height:40px;font-size:18px;top:96px;bottom:auto}#WP{right:14px;font-size:13px}#HN{right:60px}#SR{right:106px}#SL{right:152px}
-#V{right:222px;width:70px;height:70px;font-size:28px;font-weight:bold}#P{left:50%;margin-left:-22px;top:44px;bottom:auto;width:44px;height:44px;font-size:18px}
-#WH{left:18px;width:150px;height:150px;border:14px solid rgba(40,40,40,.75);background:linear-gradient(rgba(40,40,40,.75),rgba(40,40,40,.75)) center/100% 14px no-repeat,linear-gradient(rgba(40,40,40,.75),rgba(40,40,40,.75)) center bottom/14px 50% no-repeat,rgba(255,255,255,.12);box-sizing:border-box}
-#menu{position:fixed;inset:0;background:radial-gradient(rgba(5,15,30,.5),rgba(5,15,30,.9));display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px;overflow:auto;text-align:center}
-#menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}body.play #menu{display:none}
-h1{margin:0;font-size:28px;text-shadow:0 2px 6px #000}.sub{font-size:18px}#msg{color:#ffd35a;max-width:520px}
-button.m{background:linear-gradient(#2b82e8,#1a5fb8);color:#fff;border:0;border-radius:12px;padding:11px 14px;font-size:16px;width:min(92vw,360px)}
-button.m small{opacity:.85;font-size:12px}button.s{background:#3a3f46}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(94vw,640px)}.g button.m{width:100%}
-label{font-size:14px;background:rgba(255,255,255,.1);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}label input{width:100%}
-</style></head><body>
-<canvas id="c"></canvas>
-<div class="b" id="L">◀</div><div class="b" id="R">▶</div><div id="WH"></div><div class="b" id="B">🛑</div><div class="b" id="G">⬆</div><div class="b" id="P">⏸</div><div class="b" id="C">📷</div><div class="b" id="Z">⟳</div><div class="b" id="F">💡</div><div class="b" id="V">D</div><div class="b k" id="SL">⬅</div><div class="b k" id="SR">➡</div><div class="b k" id="HN">📯</div><div class="b k" id="WP">🌧</div><div id="rot">📱↻ Tourne ton téléphone en mode paysage</div>
-<div id="menu"></div>
+:root{--bg:#0B1B3A;--surf:#13285A;--fg:#F4EFE0;--muted:#A9B8D6;--gold:#D4AF37;--fs:18px;color-scheme:dark;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.day{--bg:#F6F1E3;--surf:#EAE2CC;--fg:#0B1B3A;--muted:#46557A;--gold:#8A6A00;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font-family:var(--serif);font-size:var(--fs);line-height:1.65;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) calc(72px + env(safe-area-inset-bottom,0)) env(safe-area-inset-left,0)}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px;font-family:var(--sans);font-size:14px;color:var(--muted);border-bottom:1px solid var(--surf)}
+header b{color:var(--gold);font-weight:600;letter-spacing:.02em}
+main{max-width:640px;margin:0 auto;padding:8px 20px 140px}
+[hidden]{display:none!important}
+h1{font-size:2.1em;line-height:1.15;margin:.9em 0 .3em;font-weight:700}
+.rule{border:0;border-top:4px double var(--gold);margin:.4em 0 1em;width:56%}
+.sub{color:var(--muted);font-style:italic;margin:0 0 1.2em}
+h2{font-size:1.5em;line-height:1.25;margin:.8em 0 .6em}
+h3{font-size:1.05em;margin:1.6em 0 .2em;color:var(--gold)}
+p{margin:.7em 0}
+.bar{display:flex;gap:8px}
+.bar button{flex:1;padding:0 8px}
+.q{font-style:italic;margin:.9em 0;padding-left:14px;border-left:3px solid var(--gold)}
+.now{background:rgba(212,175,55,.18);border-radius:6px;box-shadow:-6px 0 0 rgba(212,175,55,.18),6px 0 0 rgba(212,175,55,.18)}
+button{font:inherit;font-family:var(--sans);color:var(--fg);background:var(--surf);border:1px solid var(--muted);border-radius:10px;min-height:48px;padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cta{background:var(--gold);color:#0B1B3A;border-color:var(--gold);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:0 0 10px;padding:12px 16px;font-family:var(--serif)}
+.row small{font-family:var(--sans);font-size:13px;color:var(--muted);margin-left:12px;white-space:nowrap}
+.note{font-family:var(--sans);font-size:14px;color:var(--muted)}
+input{font:inherit;font-family:var(--sans);width:100%;min-height:52px;padding:0 14px;border-radius:10px;border:1px solid var(--muted);background:var(--surf);color:var(--fg);text-transform:uppercase;letter-spacing:.08em;margin:10px 0}
+#msg{min-height:1.4em;font-family:var(--sans);font-size:15px;color:var(--gold)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0));background:var(--bg);border-top:1px solid var(--surf);z-index:5}
+nav button{flex:1;padding:0 4px;font-size:15px}
+nav button.on{background:var(--surf);border-color:var(--gold)}
+nav button.sos{border-color:var(--gold);color:var(--gold)}
+#player{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0));display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:var(--gold);z-index:4}
+#player button{flex:1;min-width:64px;background:#0B1B3A;color:#F4EFE0;border-color:#0B1B3A;font-size:15px;padding:0 6px}
+#status{width:100%;font-family:var(--sans);font-size:13px;color:#0B1B3A;min-height:1.2em}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header><b>Parole et Foyer</b><span>Livre complet</span></header>
+<main>
+ <section id="home">
+  <h1>Divorce, pardon, remariage</h1>
+  <hr class="rule">
+  <p class="sub">Quand le mariage fait mal : ce que dit la Parole de Dieu</p>
+  <p>Une lecture à écouter ou à lire, même sans internet.</p>
+  <p><button class="cta" id="start">Commencer l’avant-propos</button></p>
+  <p class="note">Si vous avez peur de votre conjoint, ouvrez « En danger » en bas de l’écran.</p>
+  <p class="note">Ce livre est une réflexion personnelle de son auteur, Mathias FOFANA, maître de chœur. Ce n’est pas un avis juridique, médical, psychologique ni pastoral.</p>
+ </section>
+ <section id="read" hidden><h2>Le livre</h2><div id="list"></div></section>
+ <section id="reader" hidden>
+  <p class="bar"><button id="back">Retour</button><button class="pn" id="pv1">‹ Précédent</button><button class="pn" id="nx1">Suivant ›</button></p>
+  <h2 id="rt"></h2>
+  <div id="body"></div>
+  <p class="bar"><button class="pn" id="pv2">‹ Précédent</button><button class="pn cta" id="nx2">Suivant ›</button></p>
+ </section>
+ <section id="code" hidden>
+  <h2>Code d’activation</h2>
+  <p>Entrez le code reçu avec votre achat pour ouvrir tous les chapitres.</p>
+  <input id="cin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code d’activation">
+  <p><button class="cta" id="go">Activer</button></p>
+  <p id="msg" role="status"></p>
+ </section>
+</main>
+<div id="player" hidden>
+ <button id="bk" aria-label="Passage précédent">« Passage</button><button id="play">Écouter</button><button id="fw" aria-label="Passage suivant">Passage »</button><button id="stop">Arrêter</button><button id="fm" aria-label="Texte plus petit">A−</button><button id="fp" aria-label="Texte plus grand">A+</button><button id="th">Jour</button>
+ <div id="status" role="status"></div>
+ <div style="font-size:.8em;opacity:.7;margin-top:4px">Pendant l’écoute, gardez l’écran allumé.</div>
+</div>
+<nav>
+ <button data-v="home">Accueil</button><button data-v="read">Lire</button><button data-v="danger" class="sos">En danger</button><button data-v="code">Code</button>
+</nav>
 <script>
-(()=>{
-const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
-let W,H;const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};addEventListener('resize',rs);rs();
-const SEG=200,ROAD=2000,N=1200,CAMH=1000,DEPTH=.84,MAXS=9000,TL=N*SEG,KM=360000,LP=[.28,.72],LO=[-.28,-.72],LN=[-.5,.5];let DR=60;
-const S={snd:1,vol:.7,ctl:0,sens:1.2,auto:0,assist:1,cam:1,vib:1,lite:0,rev:0,veh:0,night:0,rain:0};
-try{Object.assign(S,JSON.parse(localStorage.getItem('rs')||'{}'))}catch(e){}
-const VEH=[{n:'Camion',ico:'🚛',v:1,ac:9,sg:1,cf:1,fc:1,dm:1,tf:1,py:1,off:1,pt:1,d:'90 km/h · robuste · gros gains'},
-{n:'4x4',ico:'🚙',v:1.2,ac:7,sg:1.15,cf:.8,fc:.9,dm:.7,tf:.85,py:.8,off:.35,pt:1.15,d:'108 km/h · maniable · passe bien hors route'},
-{n:'Voiture de course',ico:'🏎️',v:1.5,ac:5,sg:1.2,cf:.5,fc:.7,dm:1.4,tf:.7,py:.65,off:1.4,pt:1.9,d:'135 km/h · très rapide · fragile'}];
-let V=VEH[0],vmax=MAXS;
-const sv_=()=>{try{localStorage.setItem('rs',JSON.stringify(S))}catch(e){}};
-const CIR=[{n:'Autoroute du Soleil',ico:'🛣️',a:'Paris',b:'Lyon',km:5,lvl:'facile',th:0,st:[80,160],cl:[60,100],cm:[1,2.5],cars:12,onc:8,pm:1,tm:1},
-{n:'Route des Alpes',ico:'🏔️',a:'Grenoble',b:'Chamonix',km:3,lvl:'difficile',th:1,st:[10,35],cl:[40,80],cm:[3,6],cars:6,onc:8,pm:1.6,tm:1.3},
-{n:'Route du Sud',ico:'🌴',a:'Séville',b:'Málaga',km:4,lvl:'moyen',th:2,st:[50,100],cl:[50,90],cm:[1.5,4],cars:9,onc:8,pm:1.2,tm:1.1}];
-const THM=[{sk:['#2b72b8','#cfe8f7'],hl:'#6f9a78',hh:1,gb:'#3a8a3a',g:['#3f9b47','#378c3f'],rd:['#5a6168','#555b62'],tr:0},
-{sk:['#3a6ea5','#e3edf6'],hl:'#8e98a4',hh:2.4,gb:'#3f7449',g:['#457d50','#3d7247'],rd:['#5d6168','#585c63'],tr:1},
-{sk:['#2f86d8','#f5e6bd'],hl:'#c8a267',hh:.7,gb:'#d2b072',g:['#dbbb7c','#d0b070'],rd:['#6a6560','#656059'],tr:2}];
-let ci=0,TH=THM[0];
-const segs=[];
-function build(C){segs.length=0;const r=(x,y)=>x+Math.random()*(y-x),add=(len,c)=>{for(let k=0;k<len&&segs.length<N;k++){const i=segs.length;segs.push({c:c*Math.sin(Math.PI*k/len),t:i%4==0?(Math.random()<.5?-1:1)*(1.5+Math.random()*1.8):0,s:.7+Math.random()*.6})}};
-while(segs.length<N){add(r(C.st[0],C.st[1])|0,0);add(r(C.cl[0],C.cl[1])|0,(Math.random()<.5?-1:1)*r(C.cm[0],C.cm[1]))}}
-build(CIR[0]);
-const ROUTES=[["Paris","Bruxelles",3],["Lyon","Genève",2],["Madrid","Lisbonne",5],["Berlin","Prague",4],["Rome","Milan",4],["Amsterdam","Hambourg",3.5],["Marseille","Barcelone",4.5],["Vienne","Budapest",3]];
-const CARGO=["Fruits","Meubles","Acier","Boissons","Colis","Machines"];
-let money=0;try{money=+localStorage.getItem('rm')||0}catch(e){}
-const save=()=>{try{localStorage.setItem('rm',money)}catch(e){}};
-let st='menu',back='main',pos=0,spd=0,px=.72,fuel=100,dmg=0,tleft=0,dist=0,goal=0,hit=0,hx=0,note='',nt=0,M=null,cars=[],items=[],misn=[],sv=0,wheel=0,tiltS=0,lights=0,rev=0,bt=0,sg=0,sgT=0,tkT=0,wp=0,wph=0,wpt=0,dk=0,sgOK=0,hn=null,lastMot=0,fx=0,fy=0,tdeg=0,cal=1,pm=0,ps=1,d0=0,rpm=.2,gear=1;
-const K={l:0,r:0,g:0,b:0,h:0};
-const pick=a=>a[Math.random()*a.length|0],rel=z=>(((z-(pos+1000))+TL/2)%TL+TL)%TL-TL/2;
-// ===== son =====
-let ac,Mg,eo,eo2,lp,lf,ng,nf;
-function aud(){if(!S.snd)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
-Mg=ac.createGain();Mg.gain.value=0;Mg.connect(ac.destination);lp=ac.createBiquadFilter();lp.type='lowpass';
-const amp=ac.createGain();amp.gain.value=.6;eo=ac.createOscillator();eo.type='sawtooth';eo2=ac.createOscillator();eo2.type='square';
-const g2=ac.createGain();g2.gain.value=.35;eo.connect(lp);eo2.connect(g2);g2.connect(lp);lp.connect(amp);amp.connect(Mg);
-lf=ac.createOscillator();const lg=ac.createGain();lg.gain.value=.4;lf.connect(lg);lg.connect(amp.gain);eo.start();eo2.start();lf.start();
-const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-const ns=ac.createBufferSource();ns.buffer=b;ns.loop=true;nf=ac.createBiquadFilter();nf.type='bandpass';ng=ac.createGain();ng.gain.value=0;ns.connect(nf);nf.connect(ng);ng.connect(ac.destination);ns.start()}
-if(ac.state=='suspended')ac.resume()}catch(e){ac=null}}
-function snd(sp,on,gas,brk){if(!ac)return;const t=ac.currentTime,v=S.snd&&on?S.vol:0,f=(26+rpm*52)*V.pt;
-Mg.gain.setTargetAtTime(v*(.2+.35*(gas?1:.4)),t,.05);eo.frequency.setTargetAtTime(f,t,.04);eo2.frequency.setTargetAtTime(f*.5,t,.04);
-lp.frequency.setTargetAtTime((220+rpm*620+(gas?220:0))*V.pt,t,.05);lf.frequency.setTargetAtTime(7+rpm*16,t,.05);
-ng.gain.setTargetAtTime(v*(sp*.1+(brk?sp*.12:0)),t,.08);nf.frequency.setTargetAtTime(400+sp*1500,t,.1)}
-function sfx(k){if(!ac||!S.snd)return;const t=ac.currentTime,o=ac.createOscillator(),gg=ac.createGain();
-if(k=='tick'){o.type='square';o.frequency.setValueAtTime(1500,t);gg.gain.setValueAtTime(S.vol*.07,t);gg.gain.setValueAtTime(.001,t+.04)}else if(k=='beep'){o.type='square';o.frequency.setValueAtTime(1000,t);gg.gain.setValueAtTime(S.vol*.1,t);gg.gain.setValueAtTime(.001,t+.25)}else if(k=='ok'){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1);gg.gain.setValueAtTime(S.vol*.3,t);gg.gain.exponentialRampToValueAtTime(.001,t+.3)}
-else{o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(30,t+.35);gg.gain.setValueAtTime(S.vol*.8,t);gg.gain.exponentialRampToValueAtTime(.001,t+.4)}
-o.connect(gg);gg.connect(ac.destination);o.start(t);o.stop(t+.45)}
-// ===== menus =====
-const on=v=>v?'oui':'non',CT=['Boutons ◀ ▶','Volant tactile','Inclinaison'];
-function cls(){const c=document.body.classList;c.remove('c0','c1','c2');c.add('c'+S.ctl);c.toggle('auto',!!S.auto);c.toggle('night',!!S.night);V=VEH[S.veh]||VEH[0];vmax=MAXS*V.v;DR=S.lite?(S.veh==2?50:36):(S.veh==2?80:60)}
-function scr(n,msg){const m=$('menu');document.body.classList.remove('play');if(n!='set')st=n=='pause'?'pause':'menu';let h='';
-if(n=='main')h=`<h1>🚛 Routier d'Europe</h1><div class=sub>💰 ${money} €</div><div id=msg>${msg||''}</div><button class=m data-a=play>▶ Jouer</button><div class="g g3"><button class=m data-a=garage>🚗 ${V.ico} ${V.n}</button><button class=m data-a=nightm>${S.night?'🌙 Nuit':'☀️ Jour'}</button><button class=m data-a=rainm>${S.rain?'🌧 Pluie':'⛅ Sec'}</button></div><button class=m data-a=set>⚙ Réglages</button><button class="m s" data-a=full>⛶ Plein écran paysage</button>`;
-else if(n=='pause')h=`<h1>⏸ Pause</h1><button class=m data-a=resume>▶ Continuer</button><button class=m data-a=set>⚙ Réglages</button><button class="m s" data-a=quit>✖ Abandonner la mission</button>`;
-else if(n=='play'){h='<h1>Choisis ton circuit</h1>';misn=CIR.map((C,k)=>({ci:k,a:C.a,b:C.b,km:C.km,cargo:pick(CARGO),pay:Math.round(C.km*350*C.pm*V.py)}));
-misn.forEach((r,i)=>{const C=CIR[i];h+=`<button class=m data-a=m${i}>${C.ico} ${C.n}<br><small>${r.a} → ${r.b} · ${r.km} km · ${C.lvl} · ${r.pay} €</small></button>`});h+='<button class="m s" data-a=main>‹ Retour</button>'}
-else if(n=='garage')h='<h1>🚗 Garage</h1>'+VEH.map((v,i)=>`<button class="m${S.veh==i?'':' s'}" data-a=v${i}>${v.ico} ${v.n}${S.veh==i?' ✔':''}<br><small>${v.d}</small></button>`).join('')+'<button class="m s" data-a=main>‹ Retour</button>';
-else h=`<h1>⚙ Réglages</h1><div class=g><button class=m data-a=snd>🔊 Son : ${on(S.snd)}</button><label>Volume<input type=range min=0 max=100 value=${S.vol*100} data-r=vol></label>
-<button class=m data-a=ctl>🎮 Commande : ${CT[S.ctl]}</button><label>Sensibilité direction<input type=range min=40 max=200 value=${S.sens*100} data-r=sens></label>
-<button class=m data-a=auto>⛽ Accélération auto : ${on(S.auto)}</button>${S.ctl==2?`<button class=m data-a=rev>↔ Inverser l'inclinaison : ${on(S.rev)}</button>`:''}
-<button class=m data-a=cam>📷 Caméra : ${['arrière','cabine','haute','face avant'][S.cam]}</button><button class=m data-a=assist>🧭 Assistance virages : ${on(S.assist)}</button><button class=m data-a=night>🌙 Conduite de nuit : ${on(S.night)}</button><button class=m data-a=rain>☔ Pluie : ${on(S.rain)}</button><button class=m data-a=vib>📳 Vibrations : ${on(S.vib)}</button><button class=m data-a=lite>🖼 Graphismes : ${S.lite?'légers':'normaux'}</button></div><button class="m s" data-a=back>‹ Retour</button>`;
-m.innerHTML=h}
-$('menu').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;aud();act(a.dataset.a)};
-$('menu').oninput=e=>{const r=e.target.dataset.r;if(r){S[r]=e.target.value/100;sv_()}};
-function act(a){if(a[0]=='m'&&a.length==2)return start(misn[+a[1]]);if(a[0]=='v'&&a.length==2){S.veh=+a[1];sv_();cls();return scr('garage')}
-const T={rainm:()=>{S.rain=S.rain?0:1;sv_();scr('main')},nightm:()=>{S.night=S.night?0:1;sv_();cls();scr('main')},garage:()=>scr('garage'),play:()=>scr('play'),main:()=>scr('main'),set:()=>{back=st=='pause'?'pause':'main';scr('set')},back:()=>scr(back),resume:()=>run(),quit:()=>end(false,'Mission abandonnée'),full:()=>land()};
-if(T[a])return T[a]();
-if(a=='ctl')S.ctl=(S.ctl+1)%3;else if(a=='cam')S.cam=(S.cam+1)%4;else S[a]=S[a]?0:1;sv_();cls();scr('set')}
-function land(){try{const d=document.documentElement,p=d.requestFullscreen?d.requestFullscreen():Promise.reject();p.then(()=>screen.orientation.lock('landscape')).catch(()=>{});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
-function run(){st='play';cls();document.body.classList.add('play');aud()}
-function start(m){M=m;ci=m.ci;TH=THM[CIR[ci].th];build(CIR[ci]);pos=0;spd=0;px=.72;fuel=100;dmg=0;dist=0;hit=0;sv=0;wheel=0;tiltS=0;cal=Date.now()+1500;goal=m.km*KM;tleft=m.km*75*V.tf*CIR[ci].tm;lights=0;$('F').classList.remove('on');sg=0;sgOK=0;sgui();document.body.classList.remove('dock');rev=0;$('V').textContent='D';$('V').classList.remove('on');note=S.night?'🌙 Appuie sur 💡 pour allumer tes phares':'';nt=S.night?5:0;
-cars=[];{const C=CIR[ci];for(let i=0;i<C.cars+C.onc;i++){const o=i>=C.cars;cars.push({z:4000+Math.random()*(TL-8000),x:pick(o?LO:LP),s:o?MAXS*(.35+Math.random()*.3):MAXS*(.22+Math.random()*.3),o:o?1:0,k:Math.random()<.22?1:0,c:`hsl(${Math.random()*360|0},60%,45%)`})}}
-items=[{z:TL*.3,x:pick(LP),on:true},{z:TL*.75,x:pick(LP),on:true}];
-land();if(S.ctl==2&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{});
-run()}
-function end(win,why){let t;if(win){const r=Math.round(M.pay*(1-dmg/120)+tleft*2)+(sgOK?50:0);money+=r;save();t=`✅ Livraison réussie à l'entrepôt de ${M.b} (${M.cargo}) ! +${r} €${sgOK?' · clignotant : bonus +50 €':''}`}else t=`❌ ${why}.`;cars=[];items=[];M=null;px=.72;rev=0;scr('main',t)}
-const pause=()=>{if(st=='play')scr('pause')};$('P').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-// ===== commandes =====
-function bind(id,k){const e=$(id),o=v=>{v.preventDefault();K[k]=1;e.classList.add('on');aud()},f=v=>{v.preventDefault();K[k]=0;e.classList.remove('on')};e.addEventListener('pointerdown',o);['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,f))}
-bind('L','l');bind('R','r');bind('G','g');bind('B','b');
-const WH=$('WH');let wd=0;
-const wm=e=>{const r=WH.getBoundingClientRect(),a=Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*57.3,c=Math.max(-100,Math.min(100,a));wheel=c/90;WH.style.transform=`rotate(${c}deg)`};
-WH.addEventListener('pointerdown',e=>{e.preventDefault();WH.setPointerCapture(e.pointerId);wd=1;WH.style.transition='none';wm(e);aud()});
-WH.addEventListener('pointermove',e=>{if(wd)wm(e)});
-['pointerup','pointercancel'].forEach(t=>WH.addEventListener(t,()=>{wd=0;wheel=0;WH.style.transition='transform .2s';WH.style.transform='rotate(0)'}));
-addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null||a.y==null)return;if(!lastMot){fx=a.x;fy=a.y}lastMot=Date.now();fx+=(a.x-fx)*.35;fy+=(a.y-fy)*.35;
-const o=(((screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:(window.orientation||0))%360)+360)%360;
-const raw=o==90?fy:o==270?-fy:o==180?fx:-fx,cur=Math.asin(Math.max(-1,Math.min(1,raw/9.81)))*57.3;
-if(cal){if(Date.now()<cal){tiltS=0;tdeg=0;return}d0=cur;cal=0}
-tdeg=cur-d0;if(S.ctl!=2)return;let v=tdeg*(S.rev?-1:1);if(Math.abs(v)<1.5)v=0;tiltS=Math.max(-1,Math.min(1,v/7))});
-$('Z').onclick=()=>{cal=Date.now()+700};$('F').onclick=()=>{lights=lights?0:1;$('F').classList.toggle('on',!!lights)};$('SL').onclick=()=>{sg=sg==-1?0:-1;sgT=8;sgui()};$('SR').onclick=()=>{sg=sg==1?0:1;sgT=8;sgui()};
-function sgui(){$('SL').classList.toggle('on',sg<0);$('SR').classList.toggle('on',sg>0)}
-$('WP').onclick=()=>{wp=(wp+1)%3;$('WP').textContent=['🌧','🌧¹','🌧²'][wp];$('WP').classList.toggle('on',wp>0)};bind('HN','h');
-$('V').onclick=()=>{if(Math.abs(spd)>900){note='Arrête-toi avant de changer de sens';nt=1.6;return}rev=rev?0:1;$('V').textContent=rev?'R':'D';$('V').classList.toggle('on',!!rev);aud()};$('C').onclick=()=>{S.cam=(S.cam+1)%4;sv_()};
-const KM_={ArrowLeft:'l',q:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'g',w:'g',z:'g',ArrowDown:'b',s:'b',' ':'b',h:'h'};
-addEventListener('keydown',e=>{const k=KM_[e.key];if(k){K[k]=1;aud()}if(e.key=='Escape')pause();if(e.key=='r')$('V').onclick();if(e.key=='j')$('SL').onclick();if(e.key=='k')$('SR').onclick();if(e.key=='x')$('WP').onclick();if(S.night&&(e.key=='l'||e.key=='f'))$('F').onclick()});addEventListener('keyup',e=>{const k=KM_[e.key];if(k)K[k]=0});
-// ===== logique =====
-function upd(dt){
-const ms=vmax*(1-dmg/250),sp=Math.abs(spd)/vmax,r=Math.abs(spd)/MAXS,s=segs[((Math.floor((pos+1000)/SEG)%N)+N)%N],gas=K.g||(S.auto&&!K.b&&!rev);
-let want=K.r-K.l+(S.ctl==1?wheel:S.ctl==2?tiltS:0);want=Math.max(-1,Math.min(1,want));sv+=(want-sv)*Math.min(1,(S.ctl==0?5:14)*dt);
-if(rev){if(gas&&fuel>0)spd-=vmax/V.ac*dt*Math.max(0,1-sp/.3);else spd+=vmax/14*dt;if(K.b)spd+=vmax/2.5*dt}
-else{if(gas&&fuel>0)spd+=vmax/V.ac*dt*(1.15-sp);else spd-=vmax/14*dt;if(K.b)spd-=vmax/2.5*dt}
-if(Math.abs(px)>1.05&&Math.abs(goal-dist)>5000&&Math.abs(spd)>vmax*.3)spd-=Math.sign(spd)*vmax/2*dt*V.off;
-spd=rev?Math.min(0,Math.max(-vmax*.3,spd)):Math.max(0,Math.min(ms,spd));
-const zn=Math.abs(goal-dist)<5000,rsd=zn&&Math.abs(spd)>150?Math.max(Math.min(r,1.2),.55):Math.min(Math.max(r,Math.abs(spd)>250?.28:0),1.2);px+=dt*2.8*rsd*sv*S.sens*V.sg*((S.cam==3||rev)?-1:1)-dt*1.8*r*r*s.c*(S.assist?.15:.3)*V.cf;if(S.assist&&Math.abs(px)>.95&&!(px>0&&goal-dist<30000))px-=Math.sign(px)*dt*.6*Math.min(r,1);px=Math.max(-(zn?4.4:2.2),Math.min(zn?4.4:2.2,px));hx+=s.c*Math.min(r,1.2)*dt*40;
-pos+=spd*dt;dist+=spd*dt;fuel=Math.max(0,fuel-dt*(.12+(gas?.75:.25)*r)*V.fc);hit-=dt;nt-=dt;tleft-=dt;
-const gp=sp*6.2;gear=Math.min(6,1+(gp|0));const fr=Math.min(1,gp-(gear-1));rpm+=((.22+.7*fr*(gear<6?1:.8)+(gas?.06:0))-rpm)*Math.min(1,dt*8);
-for(const c of cars){c.z+=(c.o?-1:1)*c.s*(c.bo>0?1.5:1)*dt;c.bo-=dt;const d=rel(c.z);if(K.h&&!c.o&&d>0&&d<7000&&Math.abs(c.x-px)<.4)c.bo=1.5;
-if(hit<=0&&Math.abs(c.x-px)<.36){let x=0;
-if(c.o){if((d>-SEG&&d<SEG*1.3)||(c.pd>0&&d<=0&&c.pd-d<9000)){dmg+=Math.min(40,((Math.abs(spd)+c.s)/MAXS*60+8)*V.dm);spd*=.3;x=1}}
-else if(d>-SEG&&d<SEG*1.3&&spd>c.s){dmg+=Math.min(25,((spd-c.s)/MAXS*70+3)*V.dm);spd=c.s*.5;x=1}
-else if(rev&&spd<-200&&d<SEG*.3&&d>-SEG*1.5){dmg+=Math.min(15,(Math.abs(spd)/MAXS*40+2)*V.dm);spd=0;x=1}
-if(x){hit=c.o?.7:.5;px+=(px>=c.x?1:-1)*.14;sfx('hit');if(S.vib&&navigator.vibrate)navigator.vibrate(90)}}
-c.pd=d}
-for(const it of items){const d=rel(it.z);if(it.on&&d>-SEG&&d<SEG*1.3&&Math.abs(it.x-px)<.4){it.on=false;fuel=Math.min(100,fuel+35);note='⛽ +35 carburant';nt=1.6;sfx('ok')}else if(!it.on&&d<-TL*.45&&Math.random()<.01){it.on=true;it.x=pick(LP)}}
-snd(sp,true,gas,K.b);if(rev&&sp>.02){bt-=dt;if(bt<=0){bt=.8;sfx('beep')}}if(sg){sgT-=dt;tkT-=dt;if(tkT<=0){tkT=.5;sfx('tick')}if(sgT<=0){sg=0;sgui()}if(sg>0&&px>1.1&&Math.abs(goal-dist)<5000)sgOK=1}
-const rem=goal-dist;if(Math.abs(rem)<3200&&px>2.9&&px<4.3&&Math.abs(spd)<MAXS*.2){st='dock';dk=0;document.body.classList.add('dock');sfx('ok')}else if(rem<-5000){goal+=TL;note='🏭 Entrepôt raté ! Reviens au prochain tour';nt=3}else if(dmg>=100)end(false,'Camion détruit');else if(tleft<=0)end(false,'Temps écoulé');else if(fuel<=0&&spd<60)end(false,'Panne sèche')}
-// ===== rendu =====
-const LT=[],STARS=Array.from({length:50},()=>[Math.random(),Math.random(),Math.random()<.3?2:1]);
-const q=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()};
-const rr=(x,y,a,b,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,a,b,r):g.rect(x,y,a,b)};
-const tx=(t,x,y,a)=>{g.textAlign=a||'left';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.6)';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y)};
-function truck(sp,t){
-const w=Math.min(W*t,H*t*2.06),h=w*.62,j=(Math.random()-.5)*(Math.abs(px)>1.05?6:1)*sp*2;let d;
-g.save();g.translate(W/2,H*.98+j);g.rotate(sv*.025*sp);g.transform(1,0,-sv*.04*sp,1,0,0);
-g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0,w*.56,h*.07,0,0,7);g.fill();
-d=g.createLinearGradient(0,-h*1.4,0,-h);d.addColorStop(0,'#e04a3a');d.addColorStop(1,'#a9281f');g.fillStyle=d;rr(-w*.42,-h*1.36,w*.84,h*.42,h*.06);g.fill();
-g.fillStyle='#16202c';rr(-w*.36,-h*1.31,w*.72,h*.2,h*.04);g.fill();q('rgba(255,255,255,.18)',-w*.3,-h*1.31,-w*.12,-h*1.31,-w*.2,-h*1.11,-w*.34,-h*1.11);
-g.fillStyle='#7d1912';g.fillRect(-w*.42,-h*1.38,w*.84,h*.04);g.fillStyle='#ffb300';for(const x of[-.2,0,.2])g.fillRect(w*x-w*.03,-h*1.41,w*.06,h*.03);
-g.fillStyle='#cfd5da';g.fillRect(-w*.47,-h*1.5,w*.03,h*.4);g.fillRect(w*.44,-h*1.5,w*.03,h*.4);
-g.fillStyle='#111';g.fillRect(-w*.57,-h*1.25,w*.11,h*.2);g.fillRect(w*.46,-h*1.25,w*.11,h*.2);g.fillStyle='#6b7a88';g.fillRect(-w*.56,-h*1.24,w*.08,h*.16);g.fillRect(w*.48,-h*1.24,w*.08,h*.16);
-for(const s of[-1,1])for(const o of[.37,.46]){g.fillStyle='#141414';rr(s*w*o-w*.05,-h*.24,w*.1,h*.24,w*.02);g.fill();g.fillStyle='#2b2b2b';g.fillRect(s*w*o-w*.012,-h*.2,w*.024,h*.16)}
-d=g.createLinearGradient(0,-h,0,-h*.18);d.addColorStop(0,'#fafbfc');d.addColorStop(1,'#c9d1d8');g.fillStyle=d;rr(-w/2,-h,w,h*.82,h*.03);g.fill();
-g.fillStyle='rgba(0,0,0,.08)';g.fillRect(-w/2,-h,w*.04,h*.82);g.fillRect(w*.46,-h,w*.04,h*.82);
-q('#fff',-w/2,-h,-w*.46,-h*1.1,w*.46,-h*1.1,w/2,-h);
-g.fillStyle='#aab4bd';g.fillRect(-1.5,-h*.98,3,h*.78);for(const x of[-.47,.47])g.fillRect(w*x-w*.012,-h*.98,w*.024,h*.78);for(const x of[-.3,-.12,.12,.3])g.fillRect(w*x-w*.008,-h*.9,w*.016,h*.6);
-g.fillStyle='#1f6fd1';g.font='bold '+(h*.15|0)+'px system-ui';g.textAlign='center';g.fillText('ROUTIER',0,-h*.62);g.fillStyle='#e8a317';g.fillRect(-w*.3,-h*.55,w*.6,h*.025);
-for(let i=0;i<14;i++){g.fillStyle=i%2?'#e33':'#fff';g.fillRect(-w/2+i*w/14,-h*.33,w/14,h*.045)}
-g.fillStyle='#2a2f35';g.fillRect(-w/2,-h*.26,w,h*.09);g.fillStyle='#e8e8e8';g.fillRect(-w*.12,-h*.255,w*.24,h*.07);g.fillStyle='#111';g.font=(h*.055|0)+'px monospace';g.fillText('AB-123-CD',0,-h*.2);
-const br=K.b&&st=='play';if(br){g.shadowColor='#f22';g.shadowBlur=18}g.fillStyle=br?'#ff3030':'#a01818';rr(-w*.49,-h*.38,w*.12,h*.1,h*.02);g.fill();rr(w*.37,-h*.38,w*.12,h*.1,h*.02);g.fill();g.shadowBlur=0;
-g.fillStyle='#111';g.fillRect(-w*.44,-h*.17,w*.12,h*.1);g.fillRect(w*.32,-h*.17,w*.12,h*.1);sigl(-w*.49,w*.37,-h*.5,w*.12,h*.07,1);g.restore()}
-function gauge(cx,cy,r,v,txt,n,red){const gd=g.createRadialGradient(cx,cy,r*.2,cx,cy,r);gd.addColorStop(0,'#1c2128');gd.addColorStop(1,'#050607');g.fillStyle=gd;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.strokeStyle='#555c66';g.lineWidth=3;g.stroke();g.lineWidth=2;
-for(let i=0;i<=n;i++){const a=(-225+270*i/n)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);g.strokeStyle=i>=red?'#f55':'#cfd6dd';g.beginPath();g.moveTo(cx+c*r*.8,cy+s*r*.8);g.lineTo(cx+c*r*.94,cy+s*r*.94);g.stroke()}
-const a=(-225+270*Math.min(1,v))*Math.PI/180;g.strokeStyle='#ff7a1a';g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*r*.78,cy+Math.sin(a)*r*.78);g.stroke();
-g.fillStyle='#ff7a1a';g.beginPath();g.arc(cx,cy,r*.08,0,7);g.fill();g.fillStyle='#9fe3ff';g.font='bold '+(r*.2|0)+'px system-ui';g.textAlign='center';g.fillText(txt,cx,cy+r*.55)}
-function cabin(sp){const dy=H*.72,r=H*.09,cy=H*.865;
-q('#15181c',0,0,W*.09,0,W*.045,dy,0,dy);q('#15181c',W,0,W*.91,0,W*.955,dy,W,dy);
-let d=g.createLinearGradient(0,0,0,H*.1);d.addColorStop(0,'#0e1013');d.addColorStop(1,'#23272d');g.fillStyle=d;g.fillRect(0,0,W,H*.075);
-q('rgba(255,255,255,.05)',W*.2,0,W*.45,0,W*.3,dy,W*.1,dy);
-for(const e of[0,1]){const x=e?W*.915:W*.02;g.fillStyle='#0c0d0f';rr(x,H*.28,W*.065,H*.26,6);g.fill();const m=g.createLinearGradient(0,H*.3,0,H*.52);m.addColorStop(0,S.night?'#1c2736':'#8fb4d4');m.addColorStop(1,S.night?'#10151c':'#59606a');g.fillStyle=m;rr(x+W*.006,H*.295,W*.053,H*.23,4);g.fill()}
-d=g.createLinearGradient(0,dy,0,H);d.addColorStop(0,'#2a2f36');d.addColorStop(.08,'#16191d');d.addColorStop(1,'#0b0c0e');g.fillStyle=d;g.fillRect(0,dy,W,H-dy);g.fillStyle='#3a4048';g.fillRect(0,dy-2,W,4);
-gauge(W/2-r*1.55,cy,r,sp*.9/V.v,Math.round(sp*90)+' km/h',10,9);gauge(W/2+r*1.55,cy,r,rpm,'x100 tr/min',8,7);
-g.fillStyle='#0a0c0e';rr(W/2-r*.45,cy-r*.9,r*.9,r*1.8,8);g.fill();g.fillStyle=rev?'#ff6b6b':'#7CFC8A';g.font='bold '+(r*.8|0)+'px system-ui';g.textAlign='center';g.fillText(rev?'R':gear,W/2,cy+r*.1);
-g.fillStyle='#222';g.fillRect(W/2-r*.35,cy+r*.3,r*.7,r*.14);g.fillRect(W/2-r*.35,cy+r*.55,r*.7,r*.14);g.fillStyle=fuel<20&&(Date.now()>>8)&1?'#f33':'#3c3';g.fillRect(W/2-r*.35,cy+r*.3,r*.7*fuel/100,r*.14);g.fillStyle='#e90';g.fillRect(W/2-r*.35,cy+r*.55,r*.7*Math.min(1,dmg/100),r*.14);
-g.font=(r*.2|0)+'px system-ui';g.fillStyle='#fff';g.fillText('⛽',W/2-r*.38,cy+r*.27);g.fillText('🔧',W/2-r*.38,cy+r*.52);if(sg&&((Date.now()>>8)&1)){g.fillStyle='#39ff6a';g.font='bold '+(r*.4|0)+'px system-ui';g.fillText(sg<0?'◀':'▶',W/2+sg*r*.3,cy-r*.98)}
-g.save();g.translate(W/2,H*1.12);g.rotate(sv*1.2);g.strokeStyle='#1b1d20';g.lineWidth=H*.05;g.beginPath();g.arc(0,0,H*.4,0,7);g.stroke();g.strokeStyle='#3b3f45';g.lineWidth=3;g.beginPath();g.arc(0,0,H*.425,0,7);g.stroke();
-g.strokeStyle='#1b1d20';g.lineWidth=H*.04;g.beginPath();g.moveTo(-H*.4,0);g.lineTo(H*.4,0);g.stroke();g.fillStyle='#fff';g.fillRect(-4,-H*.43,8,H*.05);g.restore()}
-function suv(sp,t){
-const w=Math.min(W*t,H*t*2.06)*.78,h=w*.78,j=(Math.random()-.5)*(Math.abs(px)>1.05?7:1.2)*sp*2;let d;
-g.save();g.translate(W/2,H*.98+j);g.rotate(sv*.025*sp);g.transform(1,0,-sv*.04*sp,1,0,0);
-g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0,w*.58,h*.06,0,0,7);g.fill();
-g.fillStyle='#161616';for(const e of[-1,1]){rr(e*w*.42-w*.09,-h*.34,w*.18,h*.34,w*.03);g.fill()}
-g.fillStyle='#3a3a3a';for(const e of[-1,1])for(let i=0;i<4;i++)g.fillRect(e*w*.42-w*.09,-h*.31+i*h*.08,w*.18,h*.018);
-d=g.createLinearGradient(0,-h,0,-h*.2);d.addColorStop(0,'#58b85e');d.addColorStop(1,'#1f6b2a');g.fillStyle=d;rr(-w*.46,-h*.95,w*.92,h*.75,w*.04);g.fill();
-q('#6fcf75',-w*.46,-h*.95,-w*.4,-h*1.04,w*.4,-h*1.04,w*.46,-h*.95);
-g.fillStyle='#111';g.fillRect(-w*.42,-h*1.1,w*.84,h*.035);for(const e of[-.3,0,.3])g.fillRect(w*e-w*.012,-h*1.1,w*.024,h*.1);g.fillStyle='#ffd24a';for(const e of[-.2,.2])g.fillRect(w*e-w*.05,-h*1.15,w*.1,h*.05);
-g.fillStyle='#15222e';rr(-w*.36,-h*.88,w*.72,h*.28,w*.03);g.fill();q('rgba(255,255,255,.15)',-w*.3,-h*.88,-w*.12,-h*.88,-w*.22,-h*.6,-w*.34,-h*.6);
-g.fillStyle='#151515';g.beginPath();g.arc(0,-h*.4,h*.2,0,7);g.fill();g.fillStyle='#3a3d41';g.beginPath();g.arc(0,-h*.4,h*.1,0,7);g.fill();g.fillStyle='#666';g.beginPath();g.arc(0,-h*.4,h*.04,0,7);g.fill();
-const br=K.b&&st=='play';if(br){g.shadowColor='#f22';g.shadowBlur=16}g.fillStyle=br?'#ff3030':'#a01818';rr(-w*.44,-h*.62,w*.09,h*.22,3);g.fill();rr(w*.35,-h*.62,w*.09,h*.22,3);g.fill();g.shadowBlur=0;
-g.fillStyle='#222';rr(-w*.49,-h*.2,w*.98,h*.12,w*.02);g.fill();g.fillStyle='#e8e8e8';g.fillRect(-w*.1,-h*.18,w*.2,h*.07);
-g.fillStyle='#111';g.fillRect(-w*.53,-h*.8,w*.07,h*.12);g.fillRect(w*.46,-h*.8,w*.07,h*.12);sigl(-w*.44,w*.35,-h*.68,w*.09,h*.05,1);g.restore()}
-function racer(sp,t){
-const w=Math.min(W*t,H*t*2.06)*.8,h=w*.4,j=(Math.random()-.5)*(Math.abs(px)>1.05?6:.8)*sp;let d;
-g.save();g.translate(W/2,H*.98+j);g.rotate(sv*.03*sp);g.transform(1,0,-sv*.05*sp,1,0,0);
-g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,0,w*.55,h*.1,0,0,7);g.fill();
-for(const e of[-1,1]){g.fillStyle='#101010';rr(e*w*.4-w*.1,-h*.82,w*.2,h*.82,w*.03);g.fill();g.fillStyle='#2a2a2a';g.fillRect(e*w*.4-w*.1,-h*.55,w*.2,h*.03);g.fillRect(e*w*.4-w*.1,-h*.3,w*.2,h*.03)}
-d=g.createLinearGradient(0,-h*.8,0,-h*.18);d.addColorStop(0,'#ff3b30');d.addColorStop(1,'#8e0f0f');g.fillStyle=d;rr(-w*.34,-h*.8,w*.68,h*.62,w*.05);g.fill();
-g.fillStyle='#fff';g.fillRect(-w*.04,-h*.8,w*.08,h*.62);
-g.fillStyle='#1a1d22';rr(-w*.18,-h*1.08,w*.36,h*.32,w*.05);g.fill();g.fillStyle='#5b8fb9';rr(-w*.14,-h*1.03,w*.28,h*.18,w*.03);g.fill();
-g.fillStyle='#14171b';g.fillRect(-w*.22,-h*1.2,w*.03,h*.42);g.fillRect(w*.19,-h*1.2,w*.03,h*.42);
-g.fillStyle='#14171b';g.fillRect(-w*.52,-h*1.36,w*1.04,h*.17);g.fillStyle='#ff3b30';g.fillRect(-w*.52,-h*1.2,w*1.04,h*.025);g.fillStyle='#14171b';g.fillRect(-w*.55,-h*1.42,w*.035,h*.42);g.fillRect(w*.515,-h*1.42,w*.035,h*.42);
-g.fillStyle='#111';g.fillRect(-w*.3,-h*.22,w*.6,h*.22);g.fillStyle='#333';for(let i=-2;i<=2;i++)g.fillRect(w*i*.1-w*.01,-h*.22,w*.02,h*.22);
-g.fillStyle='#c9ced3';for(const e of[-1,1]){g.beginPath();g.arc(e*w*.17,-h*.13,h*.07,0,7);g.fill()}g.fillStyle='#111';for(const e of[-1,1]){g.beginPath();g.arc(e*w*.17,-h*.13,h*.04,0,7);g.fill()}
-const br=K.b&&st=='play';if(br){g.shadowColor='#f22';g.shadowBlur=18}g.fillStyle=br?'#ff3030':'#a01818';g.fillRect(-w*.3,-h*.55,w*.6,h*.06);g.fillRect(-w*.03,-h*.7,w*.06,h*.1);g.shadowBlur=0;
-g.fillStyle='#fff';g.beginPath();g.arc(0,-h*.38,h*.11,0,7);g.fill();g.fillStyle='#111';g.font='bold '+(h*.15|0)+'px system-ui';g.textAlign='center';g.fillText('7',0,-h*.33);sigl(-w*.34,w*.2,-h*.66,w*.14,h*.04,1);g.restore()}
-function vfr(sp,k){const j=(Math.random()-.5)*(Math.abs(px)>1.05?6:1)*sp*2;g.save();g.translate(W/2,H*.98+j);g.rotate(sv*.025*sp);g.transform(1,0,-sv*.04*sp,1,0,0);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0,k*.56,k*.04,0,0,7);g.fill()}
-function hl(on,x,y,w,h){if(on){g.shadowColor='#ffe9a0';g.shadowBlur=20}g.fillStyle='#fff7c2';rr(x,y,w,h,h*.2);g.fill();g.shadowBlur=0}
-function truckF(sp,t){const w=Math.min(W*t,H*t*2.06),h=w*.62;let d;vfr(sp,w);
-d=g.createLinearGradient(0,-h*1.7,0,-h*.9);d.addColorStop(0,'#fafbfc');d.addColorStop(1,'#cfd6dc');g.fillStyle=d;rr(-w*.48,-h*1.72,w*.96,h*.9,h*.03);g.fill();g.fillStyle='#aab4bd';g.fillRect(-w*.48,-h*1.72,w*.96,h*.05);
-g.fillStyle='#cfd5da';g.fillRect(-w*.47,-h*1.55,w*.03,h*.7);g.fillRect(w*.44,-h*1.55,w*.03,h*.7);
-g.fillStyle='#141414';for(const e of[-1,1]){rr(e*w*.4-w*.07,-h*.3,w*.14,h*.3,w*.02);g.fill()}
-d=g.createLinearGradient(0,-h*1.1,0,-h*.3);d.addColorStop(0,'#e04a3a');d.addColorStop(1,'#a9281f');g.fillStyle=d;rr(-w*.43,-h*1.1,w*.86,h*.82,h*.05);g.fill();
-g.fillStyle='#16202c';rr(-w*.36,-h*1.02,w*.72,h*.32,h*.04);g.fill();q('rgba(255,255,255,.18)',-w*.3,-h*1.02,-w*.12,-h*1.02,-w*.2,-h*.7,-w*.34,-h*.7);
-g.fillStyle='#7d1912';g.fillRect(-w*.43,-h*1.12,w*.86,h*.05);g.fillStyle='#ffb300';for(const e of[-.2,0,.2])g.fillRect(w*e-w*.03,-h*1.16,w*.06,h*.04);
-g.fillStyle='#2b3138';rr(-w*.28,-h*.64,w*.56,h*.3,h*.03);g.fill();g.fillStyle='#c9ced3';for(let i=0;i<5;i++)g.fillRect(-w*.26,-h*.62+i*h*.055,w*.52,h*.02);g.fillStyle='#e8e8e8';g.beginPath();g.arc(0,-h*.49,h*.05,0,7);g.fill();
-const on=lights&&S.night;hl(on,-w*.41,-h*.62,w*.12,h*.12);hl(on,w*.29,-h*.62,w*.12,h*.12);
-g.fillStyle='#2a2f35';rr(-w*.46,-h*.32,w*.92,h*.12,h*.03);g.fill();g.fillStyle='#e8e8e8';g.fillRect(-w*.1,-h*.3,w*.2,h*.07);
-g.fillStyle='#111';g.fillRect(-w*.57,-h*.95,w*.11,h*.2);g.fillRect(w*.46,-h*.95,w*.11,h*.2);sigl(-w*.43,w*.31,-h*.5,w*.12,h*.06,-1);g.restore()}
-function suvF(sp,t){const w=Math.min(W*t,H*t*2.06)*.78,h=w*.78;let d;vfr(sp,w);
-g.fillStyle='#161616';for(const e of[-1,1]){rr(e*w*.43-w*.09,-h*.34,w*.18,h*.34,w*.03);g.fill()}
-d=g.createLinearGradient(0,-h*.95,0,-h*.25);d.addColorStop(0,'#58b85e');d.addColorStop(1,'#1f6b2a');g.fillStyle=d;rr(-w*.46,-h*.7,w*.92,h*.45,w*.04);g.fill();
-q('#4caf50',-w*.44,-h*.7,-w*.36,-h*.86,w*.36,-h*.86,w*.44,-h*.7);q('#15222e',-w*.36,-h*.86,-w*.3,-h*1.02,w*.3,-h*1.02,w*.36,-h*.86);q('rgba(255,255,255,.15)',-w*.3,-h*.86,-w*.14,-h*.86,-w*.2,-h,-w*.28,-h);
-g.fillStyle='#2f8a37';rr(-w*.34,-h*1.08,w*.68,h*.08,h*.02);g.fill();g.fillStyle='#111';g.fillRect(-w*.38,-h*1.14,w*.76,h*.03);g.fillStyle='#ffd24a';for(const e of[-.2,.2])g.fillRect(w*e-w*.05,-h*1.19,w*.1,h*.05);
-g.fillStyle='#1b1f24';rr(-w*.22,-h*.62,w*.44,h*.2,h*.02);g.fill();g.fillStyle='#8a9096';for(let i=0;i<4;i++)g.fillRect(-w*.2,-h*.6+i*h*.045,w*.4,h*.015);
-const on=lights&&S.night;if(on){g.shadowColor='#ffe9a0';g.shadowBlur=20}g.fillStyle='#fff7c2';for(const e of[-1,1]){g.beginPath();g.arc(e*w*.34,-h*.54,h*.09,0,7);g.fill()}g.shadowBlur=0;
-g.fillStyle='#2a2f35';rr(-w*.49,-h*.28,w*.98,h*.1,w*.02);g.fill();g.fillStyle='#d33';g.fillRect(-w*.3,-h*.22,w*.05,h*.05);g.fillRect(w*.25,-h*.22,w*.05,h*.05);g.fillStyle='#e8e8e8';g.fillRect(-w*.1,-h*.26,w*.2,h*.07);
-g.fillStyle='#111';g.fillRect(-w*.54,-h*.82,w*.08,h*.12);g.fillRect(w*.46,-h*.82,w*.08,h*.12);sigl(-w*.47,w*.39,-h*.4,w*.08,h*.06,-1);g.restore()}
-function racerF(sp,t){const w=Math.min(W*t,H*t*2.06)*.8,h=w*.4;let d;vfr(sp,w);
-for(const e of[-1,1]){g.fillStyle='#101010';rr(e*w*.4-w*.1,-h*.82,w*.2,h*.82,w*.03);g.fill();g.fillStyle='#2a2a2a';g.fillRect(e*w*.4-w*.1,-h*.55,w*.2,h*.03)}
-g.fillStyle='#1a1d22';rr(-w*.17,-h*1.1,w*.34,h*.4,w*.05);g.fill();g.fillStyle='#5b8fb9';rr(-w*.12,-h*1.05,w*.24,h*.2,w*.03);g.fill();
-d=g.createLinearGradient(0,-h*.8,0,-h*.2);d.addColorStop(0,'#ff3b30');d.addColorStop(1,'#8e0f0f');g.fillStyle=d;g.beginPath();g.moveTo(-w*.34,-h*.22);g.lineTo(-w*.14,-h*.78);g.lineTo(w*.14,-h*.78);g.lineTo(w*.34,-h*.22);g.closePath();g.fill();
-g.fillStyle='#d62b20';for(const e of[-1,1]){rr(e*w*.28-w*.09,-h*.62,w*.18,h*.4,w*.04);g.fill()}
-g.fillStyle='#fff';g.fillRect(-w*.035,-h*.78,w*.07,h*.56);g.fillStyle='#111';for(const e of[-1,1])g.fillRect(e*w*.2-w*.05,-h*.52,w*.1,h*.12);
-const on=lights&&S.night;hl(on,-w*.27,-h*.4,w*.12,h*.06);hl(on,w*.15,-h*.4,w*.12,h*.06);
-g.fillStyle='#14171b';g.fillRect(-w*.52,-h*.22,w*1.04,h*.14);g.fillStyle='#ff3b30';g.fillRect(-w*.52,-h*.12,w*1.04,h*.025);g.fillStyle='#14171b';g.fillRect(-w*.55,-h*.4,w*.035,h*.4);g.fillRect(w*.515,-h*.4,w*.035,h*.4);sigl(-w*.3,w*.18,-h*.34,w*.1,h*.04,-1);g.restore()}
-const DRP=[],RAIN=Array.from({length:70},()=>[Math.random()*1.2,Math.random(),12+Math.random()*14]);
-function sigl(xl,xr,y,w,h,m){if(!sg||!((Date.now()>>8)&1))return;const e=sg*m;g.fillStyle='#ffb000';g.shadowColor='#ffb000';g.shadowBlur=10;if(e<0)g.fillRect(xl,y,w,h);if(e>0)g.fillRect(xr,y,w,h);g.shadowBlur=0}
-function hornOn(on){if(!ac||!S.snd)return;if(on&&!hn){const o1=ac.createOscillator(),o2=ac.createOscillator(),gg=ac.createGain();o1.type=o2.type='square';o1.frequency.value=415;o2.frequency.value=520;gg.gain.value=S.vol*.12;o1.connect(gg);o2.connect(gg);gg.connect(ac.destination);o1.start();o2.start();hn={o1,o2}}else if(!on&&hn){hn.o1.stop();hn.o2.stop();hn=null}}
-function rainStep(dt){for(const r of RAIN){r[1]+=dt*1.6;r[0]-=dt*.2;if(r[1]>1){r[1]=0;r[0]=Math.random()*1.2}}
-if(S.rain&&DRP.length<130&&Math.random()<dt*45)DRP.push({x:Math.random()*W,y:Math.random()*H*.7,r:2+Math.random()*5});
-if(wp){const pv=wpt;wph+=dt/(wp==2?.8:1.8);const ph=wph%2;wpt=ph<1?ph:2-ph;const a0=Math.PI+Math.PI*Math.min(pv,wpt),a1=Math.PI+Math.PI*Math.max(pv,wpt);
-for(let i=DRP.length-1;i>=0;i--){const d=DRP[i];for(const bx of[W*.3,W*.62]){const dx=d.x-bx,dy=d.y-H*.72;let a=Math.atan2(dy,dx);if(a<0)a+=2*Math.PI;if(a>=a0&&a<=a1&&Math.hypot(dx,dy)<H*.62){DRP.splice(i,1);break}}}}else wpt=0}
-function rainFx(){g.fillStyle='rgba(35,45,60,.2)';g.fillRect(0,0,W,H);g.strokeStyle='rgba(205,215,230,.45)';g.lineWidth=1.2;g.beginPath();for(const r of RAIN){const x=r[0]*W,y=r[1]*H;g.moveTo(x,y);g.lineTo(x-4,y+r[2])}g.stroke()}
-function glass(){for(const d of DRP){g.fillStyle='rgba(215,228,242,.28)';g.beginPath();g.arc(d.x,d.y,d.r,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(d.x-d.r*.3,d.y-d.r*.3,d.r*.3,0,7);g.fill()}
-if(DRP.length>60){g.fillStyle=`rgba(200,215,230,${Math.min(.22,(DRP.length-60)/300)})`;g.fillRect(0,0,W,H*.72)}
-const th=Math.PI+Math.PI*wpt;g.strokeStyle='#0d0e10';g.lineCap='round';for(const bx of[W*.3,W*.62]){g.lineWidth=H*.012;g.beginPath();g.moveTo(bx,H*.72);g.lineTo(bx+Math.cos(th)*H*.55,H*.72+Math.sin(th)*H*.55);g.stroke()}g.lineCap='butt'}
-function dock(dt){dk+=dt;const T=dk,sc=Math.max(.5,1-T*.35);g.fillStyle='#16191e';g.fillRect(0,0,W,H);g.fillStyle='#232830';g.fillRect(0,0,W,H*.6);
-for(let i=0;i<4;i++){const x=W*(.08+i*.24);g.fillStyle='#2f6fb5';for(const y of[.12,.3,.48])g.fillRect(x,H*y,W*.2,H*.04);g.fillStyle='#c8975a';for(let j=0;j<3;j++){g.fillRect(x+W*.02+j*W*.06,H*.05,W*.05,H*.07);g.fillRect(x+W*.02+j*W*.06,H*.23,W*.05,H*.07)}}
-g.fillStyle='#3a3f46';g.fillRect(0,H*.6,W,H*.4);g.fillStyle='#e8a317';g.fillRect(W*.35,H*.6,W*.012,H*.4);g.fillRect(W*.65,H*.6,W*.012,H*.4);
-g.save();g.translate(W/2,H*(.98-Math.min(T,1.2)*.12));g.scale(sc,sc);g.translate(-W/2,-H*.98);[truck,suv,racer][S.veh||0](.05,.2);g.restore();
-for(let k=0;k<6;k++){const p=Math.max(0,Math.min(1,(T-1.2)/1.2-k*.1)),X=W*(.16+k*.13),Y=H*(.52+(k%2)*.1);g.fillStyle='#c8975a';g.fillRect(W/2+(X-W/2)*p-W*.02,H*.62+(Y-H*.62)*p-H*.03,W*.045,H*.06);g.fillStyle='#8a6638';g.fillRect(W/2+(X-W/2)*p-W*.02,H*.62+(Y-H*.62)*p-H*.01,W*.045,H*.012)}
-g.font='bold '+(H*.06|0)+'px system-ui';tx(T<1.2?'Entrée dans l’entrepôt…':T<2.8?'Déchargement…':'✅ Livraison terminée !',W/2,H*.1,'center');
-if(T>3.4){document.body.classList.remove('dock');end(true)}}
-let nov=null,novK='';
-function nightLayer(hy,on){const k=W+'x'+H+hy+on;if(novK!=k){novK=k;nov=document.createElement('canvas');nov.width=W;nov.height=H;const o=nov.getContext('2d');o.fillStyle=on?'rgba(2,5,14,.86)':'rgba(2,5,14,.95)';o.fillRect(0,0,W,H);
-if(on){o.globalCompositeOperation='destination-out';const cone=(a,b,c,d,al)=>{const lg=o.createLinearGradient(0,H,0,hy);lg.addColorStop(0,`rgba(0,0,0,${al})`);lg.addColorStop(.55,`rgba(0,0,0,${al*.8})`);lg.addColorStop(1,`rgba(0,0,0,${al*.35})`);o.fillStyle=lg;o.beginPath();o.moveTo(W*a,H);o.lineTo(W*b,H);o.lineTo(W*c,hy);o.lineTo(W*d,hy);o.fill()};
-cone(.05,.95,.68,.32,.35);cone(.18,.82,.6,.4,.6);cone(.3,.7,.55,.45,.8)}}
-g.drawImage(nov,0,0)}
-function draw(hud){
-const rv=rev&&st!='menu',dir=(S.cam==3||rv)?-1:1,cc=S.cam==3?0:S.cam,cp=S.cam==1,CM=[[1500,.36,.2,0],[480,.4,0,-850],[3000,.28,.15,700]][cc],camh=cp?[480,400,250][S.veh||0]:CM[0],cz0=dir==1?pos-CM[3]:(cp?pos+850:pos+2000+CM[3]),cz=cz0+TL*4,hy=H*CM[1],base=Math.floor(cz/SEG),bm=base%N,bp=(cz%SEG)/SEG,sp=Math.abs(spd)/MAXS;
-const gr=g.createLinearGradient(0,0,0,hy);gr.addColorStop(0,S.night?'#050a18':TH.sk[0]);gr.addColorStop(1,S.night?'#1a2a4a':TH.sk[1]);g.fillStyle=gr;g.fillRect(0,0,W,hy+1);
-g.fillStyle=TH.hl;g.beginPath();g.moveTo(0,hy);for(let x=0;x<=W;x+=W/14)g.lineTo(x,hy-H*.05*TH.hh*(1.2+Math.sin(x*.008+hx)));g.lineTo(W,hy);g.fill();
-g.fillStyle=TH.gb;g.fillRect(0,hy,W,H-hy);
-const wr=(M&&st!='menu')?dir*((pos+1000+goal-dist)-cz0):1e9;LT.length=0;const dopen=M&&st=='play'&&Math.abs(goal-dist)<7000&&px>2;let x=0,dx=-dir*segs[bm].c*bp;const L=[],S2=[];
-for(let n=0;n<DR;n++){
-const idx=dir==1?base+n:base-n,s=segs[((idx%N)+N)%N],z1=dir==1?idx*SEG-cz:cz-(idx+1)*SEG,z2=z1+SEG,pc=dir*px*ROAD,c1=x-pc,c2=x+dx-pc;x+=dx;dx+=dir*s.c;
-if(z1<=DEPTH){L.push(null);continue}
-const a=DEPTH/z1,b=DEPTH/z2,X1=W/2+a*c1*W/2,Y1=hy+a*camh*H/2,W1=a*ROAD*W/2,X2=W/2+b*c2*W/2,Y2=hy+b*camh*H/2,W2=b*ROAD*W/2;
-L.push({x:X1,y:Y1,w:W1});if(s.t&&!(s.t>0&&Math.abs(z1-wr)<4200))S2.push([n,0,s]);
-if(Y2>=H)continue;
-const k=(idx>>2)&1,r1=W1*.1,r2=W2*.1,rc=k?'#c8372d':'#f0f0f0',y1=Y1+1;
-g.fillStyle=k?TH.g[0]:TH.g[1];g.fillRect(0,Y2,W,y1-Y2);
-q(rc,X1-W1-r1,y1,X1-W1,y1,X2-W2,Y2,X2-W2-r2,Y2);q(rc,X1+W1,y1,X1+W1+r1,y1,X2+W2+r2,Y2,X2+W2,Y2);
-q(k?TH.rd[0]:TH.rd[1],X1-W1,y1,X1+W1,y1,X2+W2,Y2,X2-W2,Y2);
-if(k)for(const o of LN){const l1=W1*.012,l2=W2*.012,a1=X1+o*W1,a2=X2+o*W2;q('#fff',a1-l1,y1,a1+l1,y1,a2+l2,Y2,a2-l2,Y2)}
-for(const e of[-.025,.025]){const a1=X1+e*W1,a2=X2+e*W2,l1=W1*.008,l2=W2*.008;q('#f2c230',a1-l1,y1,a1+l1,y1,a2+l2,Y2,a2-l2,Y2)}
-const wz=z1-wr;if(wz>-3400&&wz<3400){q('#8d9399',X1+dir*W1*1.1,y1,X1+dir*W1*3.4,y1,X2+dir*W2*3.4,Y2,X2+dir*W2*1.1,Y2);if(wz>-1200&&wz<1200)q('rgba(46,204,113,.5)',X1+dir*W1*1.2,y1,X1+dir*W1*3.3,y1,X2+dir*W2*3.3,Y2,X2+dir*W2*1.2,Y2)}}
-const nn=z=>{const i=Math.floor(z/SEG);return dir==1?(((i-bm)%N)+N)%N:(((bm-i)%N)+N)%N};
-for(const c of cars){const n=nn(c.z);if(n>0&&n<DR&&L[n])S2.push([n,1,c])}
-for(const it of items){if(!it.on)continue;const n=nn(it.z);if(n>0&&n<DR&&L[n])S2.push([n,2,it])}
-if(wr>0){const nW=dir==1?Math.floor((wr+bp*SEG)/SEG):Math.floor((wr-bp*SEG)/SEG)+1;if(nW>0&&nW<DR&&L[nW])S2.push([nW,3,0])}
-S2.sort((p,r)=>r[0]-p[0]);
-for(const[n,t,o]of S2){const l=L[n];if(!l||l.w<4)continue;
-if(t==0){const h=l.w*1.1*o.s,X=l.x+dir*o.t*l.w;g.fillStyle='#5a3b1e';g.fillRect(X-h*.04,l.y-h*.35,h*.08,h*.35);if(TH.tr==1){q('#1d5a34',X-h*.3,l.y-h*.3,X+h*.3,l.y-h*.3,X,l.y-h*.75);q('#256b3f',X-h*.24,l.y-h*.55,X+h*.24,l.y-h*.55,X,l.y-h);q('#eef4f8',X-h*.09,l.y-h*.86,X+h*.09,l.y-h*.86,X,l.y-h)}
-else if(TH.tr==2){g.fillStyle='#7d8f4b';g.beginPath();g.ellipse(X,l.y-h*.5,h*.34,h*.2,0,0,7);g.fill();g.fillStyle='#93a65a';g.beginPath();g.ellipse(X-h*.08,l.y-h*.55,h*.2,h*.12,0,0,7);g.fill()}
-else{g.fillStyle='#1f6e2b';g.beginPath();g.arc(X,l.y-h*.6,h*.3,0,7);g.fill()}}
-else if(t==1){const tk=o.k,f=dir==1?o.o:!o.o,cw=l.w*(tk?.42:.3),ch=cw*(tk?1.05:.7),X=l.x+dir*o.x*l.w;
-if(tk){g.fillStyle='#e6eaee';g.fillRect(X-cw/2,l.y-ch,cw,ch*.82)}
-g.fillStyle=o.c;g.fillRect(X-cw/2,l.y-(tk?ch*.62:ch*.75),cw,tk?ch*.62:ch*.75);
-g.fillStyle='#1b2430';g.fillRect(X-cw*.35,l.y-(tk?ch*.6:ch),cw*.7,tk?ch*.22:ch*.3);
-g.fillStyle=f?'#fff7c2':'#f33';g.fillRect(X-cw*.46,l.y-ch*.4,cw*.16,ch*.13);g.fillRect(X+cw*.3,l.y-ch*.4,cw*.16,ch*.13);
-g.fillStyle='#111';g.fillRect(X-cw*.5,l.y-ch*.12,cw*.18,ch*.12);g.fillRect(X+cw*.32,l.y-ch*.12,cw*.18,ch*.12);LT.push([X-cw*.38,l.y-ch*.33,f?'#fff7c2':'#ff3b30',Math.max(1.5,cw*.07)],[X+cw*.38,l.y-ch*.33,f?'#fff7c2':'#ff3b30',Math.max(1.5,cw*.07)])}
-else if(t==3){const X=l.x+dir*3.6*l.w,bw=l.w*2.2,bh=l.w*.95,y=l.y;
-g.fillStyle='#aeb6bd';g.fillRect(X-bw/2,y-bh,bw,bh);g.fillStyle='#7c858d';g.fillRect(X-bw/2,y-bh,bw,bh*.12);
-if(dopen){g.fillStyle='#14161a';g.fillRect(X-bw*.28,y-bh*.62,bw*.56,bh*.62);g.fillStyle='rgba(255,190,110,.35)';g.fillRect(X-bw*.28,y-bh*.62,bw*.56,bh*.62);g.fillStyle='#c8975a';for(const e of[-.18,0,.18])g.fillRect(X+bw*e-bw*.05,y-bh*.2,bw*.1,bh*.18);g.fillStyle='#46525e';g.fillRect(X-bw*.28,y-bh*.62,bw*.56,bh*.08)}
-else{g.fillStyle='#2f3a45';g.fillRect(X-bw*.28,y-bh*.62,bw*.56,bh*.62);g.fillStyle='#46525e';for(let i=1;i<6;i++)g.fillRect(X-bw*.28,y-bh*.62+i*bh*.1,bw*.56,bh*.012)}
-g.fillStyle='rgba(46,204,113,.75)';g.fillRect(X-bw*.28,y-bh*.03,bw*.56,bh*.05);
-g.fillStyle='#e8a317';g.fillRect(X-bw*.38,y-bh*.9,bw*.76,bh*.2);g.fillStyle='#111';g.font='bold '+(bh*.13|0)+'px system-ui';g.textAlign='center';g.fillText('ENTREPÔT',X,y-bh*.75);
-g.fillStyle='#ddd';g.fillRect(X-dir*bw*.5-l.w*.03,y-bh*1.8,l.w*.03,bh*1.8);q('#2ecc71',X-dir*bw*.5,y-bh*1.8,X-dir*bw*.5,y-bh*1.5,X-dir*bw*.5+dir*l.w*.3,y-bh*1.65);
-LT.push([X-dir*bw*.5,y-bh*1.8,'#2ecc71',Math.max(2,l.w*.05)],[X-bw*.4,y-bh*.95,'#ffd24a',Math.max(1.5,l.w*.04)],[X+bw*.4,y-bh*.95,'#ffd24a',Math.max(1.5,l.w*.04)])}
-else{g.font=(l.w*.22|0)+'px system-ui';g.textAlign='center';g.fillStyle='#fff';g.fillText('⛽',l.x+dir*o.x*l.w,l.y)}}
-if(S.night){nightLayer(hy,lights||st=='menu');for(const[x,y,c,r]of LT){g.globalAlpha=.3;g.fillStyle=c;g.beginPath();g.arc(x,y,r*3.2,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.fillStyle='#fff';for(const e of STARS)g.fillRect(e[0]*W,e[1]*hy*.7,e[2],e[2])}
-if(S.rain)rainFx();if(cp)glass();if(cp)cabin(sp);else(dir==1?[truck,suv,racer]:[truckF,suvF,racerF])[S.veh||0](sp,CM[2]);
-if(hit>0){g.fillStyle=`rgba(220,0,0,${hit*.5})`;g.fillRect(0,0,W,H)}
-if(!hud)return;
-const f=Math.max(13,H*.045),bw=Math.min(W*.2,170);g.font='bold '+f+'px system-ui';
-if(!cp){tx(Math.round(sp*90)+' km/h · '+(rev?'marche arrière':'rapport '+gear),12,f*1.2);
-g.fillStyle='rgba(0,0,0,.5)';g.fillRect(12,f*1.6,bw,f*.4);g.fillRect(12,f*2.2,bw,f*.4);g.fillRect(12,f*2.8,bw,f*.28);
-g.fillStyle=fuel<20?'#e33':'#3c3';g.fillRect(12,f*1.6,bw*fuel/100,f*.4);g.fillStyle='#e90';g.fillRect(12,f*2.2,bw*Math.min(1,dmg/100),f*.4);g.fillStyle=rpm>.85?'#f55':'#6cf';g.fillRect(12,f*2.8,bw*rpm,f*.28);
-g.font=(f*.6|0)+'px system-ui';tx('⛽',14+bw,f*1.95);tx('🔧',14+bw,f*2.55)}g.font='bold '+f+'px system-ui';
-const t=Math.max(0,Math.ceil(tleft));tx('⏱ '+(t/60|0)+':'+('0'+t%60).slice(-2),W-12,f*1.2,'right');
-tx('📍 '+Math.max(0,(goal-dist)/KM).toFixed(1)+' km',W-12,f*2.5,'right');
-g.font=(f*.8|0)+'px system-ui';tx(M?M.a+' → '+M.b:'',W/2,f*1.1,'center');
-const rm=goal-dist;if(rm<200000&&rm>-5000)tx(px>2.9&&px<4.3&&Math.abs(rm)<3200?'🏭 Arrête-toi devant la porte !':px>1.15&&Math.abs(rm)<5000?'🏭 Tourne vers la porte de l’entrepôt ➜':'🏭 Entrepôt dans '+Math.max(0,Math.round(rm/360))+' m · tourne à droite',W/2,H*.37,'center');
-if(nt>0)tx(note,W/2,H*.3,'center');else if(fuel<20&&fuel>0&&(Date.now()>>8)&1)tx('⚠ Carburant bas !',W/2,H*.3,'center');
-if(S.ctl==2&&st=='play'){const b2=W*.2,y=H*.27;g.fillStyle='rgba(0,0,0,.5)';g.fillRect(W/2-b2/2,y,b2,8);g.fillStyle='#fff';g.fillRect(W/2-2,y-4,4,16);g.fillStyle='#ffb300';g.fillRect(W/2+tiltS*b2/2-6,y-3,12,14);
-g.font=(f*.55|0)+'px system-ui';tx(Math.round(tdeg*(S.rev?-1:1))+'°  (x '+fx.toFixed(1)+' · y '+fy.toFixed(1)+')',W/2,y+f*.95,'center');if(Date.now()-lastMot>1500)tx('⚠ Capteur de mouvement indisponible (Chrome > Paramètres du site > Capteurs de mouvement)',W/2,H*.45,'center');else if(cal&&Date.now()<cal)tx('Calibrage… tiens le téléphone dans ta position de jeu',W/2,H*.45,'center')}}
-let last=0;
-function loop(t){requestAnimationFrame(loop);try{const dt=Math.min(.05,(t-last)/1000);last=t;rainStep(dt);hornOn(K.h&&st=='play');
-if(st=='play')upd(dt);else{snd(0,false);if(st=='menu'){spd=MAXS*.3;pos+=spd*dt;rpm=.45;gear=2}}
-if(st=='dock')dock(dt);else draw(st!='menu')}catch(err){g.fillStyle='#000';g.fillRect(0,0,W,50);g.fillStyle='#f66';g.font='14px monospace';g.textAlign='left';g.fillText('Erreur : '+err.message,10,30)}}
-cls();scr('main');requestAnimationFrame(loop);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-})();
-</script></body></html>
+const DATA=[{"id": "avant", "t": "Avant-propos", "free": 1, "p": ["# À qui s’adresse ce livre", "À toute personne que le divorce touche de près ou de loin : un conjoint qui y pense, une personne déjà divorcée, un parent, un ami, une famille, un responsable d’église.", "# Si vous ne partagez pas la foi de l’auteur", "Ce livre s’appuie sur la Bible, parce que son auteur est chrétien et qu’il écrit à partir d’elle. Vous n’avez pas besoin de croire pour le lire. Lisez-le comme on écoute quelqu’un qui explique honnêtement ce qu’il pense : prenez ce qui vous aide, laissez le reste.", "Les chapitres 1, 2 et 7 parlent surtout de ce que vivent tous les couples. Le chapitre 3 explique ce que la Bible dit : vous pouvez le lire pour comprendre ce que beaucoup de croyants pensent, sans y être obligé.", "# Si vous êtes croyant", "Ce livre prend une position claire, et il dit aussi que les Églises ne lisent pas tous les textes de la même façon. Quand une lecture est débattue, il l’indique. Il vous invite à lire, à comparer et à demander conseil à un responsable de votre Église.", "# Si vous êtes en danger", "Si vous avez peur de votre conjoint, allez directement au chapitre 4, au passage sur la violence. Votre sécurité passe avant tout le reste, y compris avant la lecture de ce livre.", "Si vous êtes en danger immédiat, appelez les secours ou une personne proche sans attendre. Vous n’avez besoin de la permission de personne pour vous mettre à l’abri.", "1308 : ligne verte gratuite, violences basées sur le genre", "116 : enfants en danger", "110 : police secours", "Si un numéro ne répond pas, rendez-vous au commissariat ou chez une personne de confiance.", "# Ce que ce livre n’est pas", "Ce n’est pas un livre de droit, de médecine ou de psychologie. Pour la garde des enfants, la pension et les biens, il vous renvoie à un avocat ou à un service d’aide juridique. Pour le deuil, l’angoisse ou les enfants en difficulté, il vous renvoie à des professionnels. Ce n’est pas non plus un jugement sur votre vie.", "Ne décidez pas de divorcer, de rester ou de vous remarier sur la seule base de ce livre. Il aide à réfléchir ; la décision est la vôtre, et elle se prend avec des personnes qui connaissent votre situation.", "# Pourquoi ce livre", "L’auteur est maître de chœur. Il écrit ce livre après un constat amer : autour de lui, en Côte d’Ivoire, trop de couples se séparent dans la douleur, souvent seuls et sans conseil juste."]}, {"id": "c1", "t": "1. Qu’est-ce que le divorce ?", "free": 1, "p": ["# Une scène inventée", "Cette scène est inventée. Elle ne raconte l’histoire de personne en particulier.", "Aya et Serge sont assis dans un couloir, à deux chaises d’écart. Chacun tient un dossier sur ses genoux. Ils se sont aimés, ils ont dit « oui » devant leurs familles, ils ont eu des projets, des disputes, des réconciliations. Aujourd’hui, ils ne se regardent presque plus. Quand leur nom est appelé, aucun des deux ne se lève tout de suite.", "Peut-être que l’un d’eux se dit que c’est la seule issue. Peut-être que l’autre se demande s’il n’aurait pas dû faire autrement. Ce qui est sûr, c’est que ce couloir est plein de questions que personne n’ose poser à voix haute. Ce livre essaie d’y répondre.", "# Ce que le divorce est", "Le divorce est la fin officielle d’un mariage du vivant des deux conjoints. Il se distingue de deux situations proches :", "La séparation : les deux personnes vivent séparément, mais le mariage n’est pas rompu officiellement.", "Le divorce devant la loi : une décision reconnue par l’État met fin au mariage. En Côte d’Ivoire, il est encadré par la loi, et les règles peuvent changer. Ce livre n’explique pas la procédure : renseignez-vous auprès d’un tribunal, d’un avocat ou d’un service d’aide juridique.", "Dans beaucoup de familles, il existe aussi un mariage coutumier ou religieux. Pour savoir ce que la loi reconnaît dans votre cas, demandez conseil à un professionnel du droit.", "Ce que la Bible dit du divorce est une autre question. Nous y viendrons au chapitre 3, avec soin.", "# Permis par la loi ne veut pas dire permis selon ce livre", "Un couple peut parfois divorcer légalement sans qu’aucun des trois cas du chapitre 4 soit réuni. Ce livre ne juge pas la loi : il distingue ce que l’État permet de ce que lui-même retient.", "# Ce que le divorce n’est pas", "Ce n’est pas une simple formalité. Il touche les enfants, les familles, les amitiés, parfois l’église. Ce n’est pas un verdict sur la valeur d’une personne : on peut être quelqu’un de bien et avoir vécu un divorce. Ce n’est pas non plus une solution facile. Même quand il est nécessaire, il laisse des blessures.", "# Pourquoi ce livre", "Beaucoup de personnes qui traversent un divorce, ou qui y pensent, reçoivent des conseils contradictoires : ne partez jamais, partez maintenant, que Dieu vous pardonne, que les gens ne sachent rien. Elles méritent une réponse claire, honnête et humaine.", "# D’où parle ce livre", "Ce livre s’appuie sur la Bible. Pour un lecteur chrétien, c’est la parole de Dieu. Pour un lecteur qui ne partage pas cette foi, c’est une source que ce livre présente, sans exiger que vous soyez d’accord. Ce livre ne condamne personne, mais il dit ce qu’il croit juste. Il donne une position claire, et il indique chaque fois que d’autres lectures existent.", "# Ce que vous trouverez dans la suite", "Au chapitre 2, nous regarderons pourquoi tant de couples en arrivent là. Au chapitre 3, nous lirons ce que la Bible dit, avec les lectures différentes. Aux chapitres suivants, nous traiterons les cas difficiles, le pardon, le remariage et la vie après le divorce."]}, {"id": "c2", "t": "2. Pourquoi les couples en arrivent là ?", "p": ["# Un divorce naît rarement en un jour", "Un mariage ne se brise presque jamais un matin. Avant la rupture, il y a souvent des semaines, des mois ou des années de petites distances : un reproche qu’on n’a pas dit, une promesse oubliée, un silence qui s’installe. Ce chapitre ne cherche pas un coupable. Il décrit ce qui arrive aux couples, pour que chacun puisse se reconnaître sans se sentir jugé.", "# Les causes que l’on voit", "L’argent : le manque, les dettes, les décisions prises seul, les inquiétudes qu’on ne partage pas.", "La famille et la belle-famille : quand l’entourage prend plus de place que le couple. L’auteur traite ce thème dans un autre de ses livres.", "Le manque de dialogue : on parle de tout, sauf de ce qui fait mal.", "L’infidélité : elle blesse la confiance au plus profond. L’auteur traite aussi ce thème dans un autre de ses livres.", "Les addictions et l’absence prolongée : un conjoint présent à la maison, mais absent dans les faits, ou parti longtemps.", "La violence : elle n’est pas une dispute comme les autres. Nous en parlerons à part, au chapitre 4.", "# Les causes que l’on voit moins", "Souvent, ce qui use un couple est invisible de l’extérieur : des déceptions jamais dites, un ressentiment qui grandit, le sentiment de ne plus être écouté, la comparaison avec les autres. Peu à peu, chacun vit à côté de l’autre. On reste ensemble sans être vraiment ensemble.", "# Les pressions autour du couple", "Les familles, la dot, le regard des voisins, de l’église ou du quartier pèsent sur beaucoup de couples. Cette pression peut pousser à rester dans une situation qui fait souffrir, ou au contraire à partir trop vite.", "# Ce que la Bible dit des causes", "Quand Jésus parle du divorce, il évoque la « dureté du cœur » pour expliquer pourquoi la loi de Moïse a permis la répudiation (Matthieu 19:8). Nous y reviendrons au chapitre 3.", "# Des signaux d’alerte", "On ne se parle plus que pour l’essentiel.", "On cache des choses à l’autre : argent, messages, sorties.", "On pense plus souvent à partir qu’à réparer.", "On évite de rentrer à la maison.", "Un signal ne ressemble pas aux autres : avoir peur de son conjoint. Ce n’est pas un simple désaccord. C’est un danger. Dans ce cas, la sécurité passe avant tout le reste : parlez à une personne de confiance, éloignez-vous si nécessaire. Nous y reviendrons au chapitre 4.", "# Ce qu’il faut retenir", "Un divorce a presque toujours une longue histoire derrière lui. Comprendre cette histoire ne justifie pas tout, mais permet de répondre aux questions suivantes avec plus de justesse."]}, {"id": "c3", "t": "3. Ce que la Bible dit du divorce", "p": ["# Comment lire ce chapitre", "Ce chapitre ne demande pas au lecteur de croire. Il présente ce que la Bible dit, passage par passage, et il montre que les lecteurs chrétiens ne sont pas toujours d’accord. Quand une lecture est débattue, le livre l’indique. À la fin, il explique laquelle il retient, et pourquoi.", "# Au commencement : le projet de Dieu", "Genèse 2:24 décrit l’union de l’homme et de la femme comme une seule chair.", "> « C’est pourquoi l’homme quittera son père et sa mère, et s’attachera à sa femme, et ils deviendront une seule chair. » (Genèse 2:24)", "Quand on interroge Jésus sur le divorce, il revient à ce passage avant de répondre (Matthieu 19:4-6) et conclut : « Que l’homme donc ne sépare pas ce que Dieu a joint » (Matthieu 19:6). C’est le point de départ de tous les lecteurs : le mariage est voulu comme une union durable.", "# La loi de Moïse : une règle qui encadre", "Deutéronome 24:1-4 parle d’un homme qui renvoie sa femme avec une lettre de divorce. Ce passage ne dit pas que le divorce est un idéal. Il encadre une pratique qui existait déjà. Les lecteurs débattent du sens de l’expression traduite par « quelque chose de honteux » : certains y voient une faute grave, d’autres un motif beaucoup plus large. Le texte pose aussi une limite sur le retour vers une ancienne épouse qui s’est remariée entre-temps.", "# Ce que Jésus répond", "Dans Matthieu 19:3-9, on demande à Jésus s’il est permis de renvoyer sa femme pour n’importe quel motif. Il répond en renvoyant au projet de Dieu, puis il explique que Moïse a permis la lettre de divorce à cause de la dureté du cœur. Il mentionne une exception : l’infidélité (le mot grec est porneia, qui désigne l’immoralité sexuelle). On trouve une exception semblable en Matthieu 5:31-32. Marc 10:2-12 et Luc 16:18 parlent du même sujet sans mentionner cette exception.", "Trois lectures principales existent :", "Lecture stricte : l’exception ne permet que la séparation, et jamais le remariage.", "Lecture de l’exception : en cas d’infidélité grave, le divorce est permis, et la personne qui a subi peut se remarier.", "Lecture élargie : l’exception illustre un principe plus large, appliqué à d’autres atteintes graves au mariage.", "Le sens exact du mot porneia et la relation entre Matthieu et Marc sont discutés, même par les spécialistes.", "# Ce que Paul ajoute", "En 1 Corinthiens 7:10-16, Paul parle de la séparation et de la situation d’un conjoint non croyant qui s’en va. Au verset 15, il écrit :", "> « Si le non-croyant se sépare, qu’il se sépare ; le frère ou la sœur n’est pas lié dans ce cas. Dieu nous a appelés à vivre en paix. » (1 Corinthiens 7:15)", "Les lecteurs débattent : cela signifie-t-il seulement qu’on n’a pas à retenir le conjoint qui part, ou aussi que le remariage devient possible ?", "# Deux passages plus difficiles", "Malachie 2:13-16. Les Bibles traduisent le verset 16 de façons très différentes. Selon la traduction, Dieu hait la répudiation, ou il condamne celui qui répudie. Le passage mentionne aussi la violence. Ce livre ne bâtit rien sur ce seul verset : lisez-le dans plusieurs traductions.", "Exode 21:10-11. Ce texte protège une épouse contre la privation de nourriture, de vêtement et de droits conjugaux. Certains y voient un argument pour la négligence grave. C’est une lecture débattue.", "# Osée : un amour qui revient", "Les chapitres 1 à 3 du livre d’Osée racontent un prophète appelé à aimer une épouse infidèle, image de l’amour de Dieu pour son peuple. Ce n’est pas une règle sur le divorce, mais une image du pardon et du retour.", "# Et la violence ?", "La Bible ne contient pas de verset qui dise en toutes lettres : « divorcez en cas de violence. » Cette position repose sur des principes plus larges : la protection de la personne, la condamnation de la violence, la sécurité des plus faibles. Ce livre l’assume comme sa lecture, et ne la présente pas comme un verset précis.", "Cette lecture n’est pourtant pas isolée. Exode 21:10-11 énumère ce que le mari doit à son épouse et la libère s’il le lui refuse. Le Psaume 11:5 dit que Dieu hait celui qui aime la violence. Et même la lecture la plus stricte admet la séparation : en 1 Corinthiens 7:10-11, Paul prévoit le cas d’une épouse séparée de son mari. Pour une personne en danger, la question urgente n’est donc pas « divorcer ou non ? » mais « me mettre en sécurité maintenant », ce que toutes les lectures permettent.", "# Les Églises ne lisent pas toutes de la même façon", "Certaines Églises refusent le divorce. D’autres l’acceptent seulement dans le cas de l’infidélité. D’autres encore élargissent aux cas d’abandon ou de violence. Ce livre n’a pas pour but de condamner les autres lectures.", "# La lecture que retient ce livre", "Ce livre retient trois cas où le divorce est permis : l’infidélité, l’abandon par le conjoint, la violence ou le danger. Permis ne veut pas dire conseillé : avant cela, il y a le pardon, la réconciliation et l’aide. Les chapitres suivants expliquent chaque cas, puis le remariage. Les trois cas disent quand le divorce lui-même est permis ; le remariage est une autre question, qui a sa réponse propre au chapitre 6.", "# Pourquoi ces trois cas, et pas d’autres ?", "Parce que ce livre lit le mariage comme une alliance, et qu’une alliance peut être rompue de trois façons : par la trahison (l’infidélité, que Jésus nomme en Matthieu 19), par le départ (l’abandon, dont parle Paul en 1 Corinthiens 7:15) et par la destruction de ce que l’alliance devait protéger : la vie, la santé, la sécurité (le danger).", "Les deux premiers cas reposent sur des textes ; le troisième repose sur un raisonnement, et le livre le dit. Une difficulté, un manque d’amour, une incompatibilité ou une dispute, même répétée, ne sont pas des cas : elles appellent l’aide et la réconciliation, pas le divorce.", "# Ce qu’il faut retenir", "La Bible pose un idéal exigeant, mais elle regarde aussi les situations réelles. Les lecteurs divergent sur plusieurs points. Cela invite à lire avec humilité, et à chercher un accompagnement."]}, {"id": "c4", "t": "4. Les trois cas", "p": ["# Avant tout : permis ne veut pas dire conseillé", "Ce livre retient trois cas où le divorce est permis : l’infidélité, l’abandon, la violence ou le danger. Cela ne veut pas dire que le divorce est conseillé dans ces cas. Avant d’en arriver là, il y a le pardon, la réconciliation et l’aide. Et dans chacun de ces cas, la décision est lourde : elle ne se prend ni seul, ni sous la colère.", "# Premier cas : l’infidélité", "Ce que ce livre appelle infidélité. Une relation sexuelle d’un conjoint avec une autre personne est une infidélité sexuelle : selon ce livre, elle ouvre le divorce. Une relation émotionnelle ou en ligne est aussi une infidélité, grave, qui blesse le mariage. Elle n’ouvre le divorce que si elle est cachée, durable et exclusive, ou si elle continue malgré l’avertissement du conjoint et l’aide d’un accompagnement. C’est une lecture de l’auteur, qui va plus loin que la lettre de Matthieu, et le livre l’assume comme telle.", "Ce que dit la Bible. Matthieu 5 et 19 mentionnent une exception liée à l’immoralité sexuelle. Les lectures de ce passage sont présentées au chapitre 3.", "Pour la personne trompée. Ne prenez pas une décision définitive dans le choc. Laissez passer du temps. Parlez à une personne de confiance : un pasteur, un conseiller, un proche qui ne juge pas. Selon ce livre, pardonner est un devoir du chrétien, mais pardonner n’oblige pas à rester (voir le chapitre 5). Ce livre ne dit ni « partez », ni « restez ». Reconstruire la confiance demande un repentir réel, de la transparence et du temps. Pensez aussi à votre santé : si vous avez un doute, consultez un professionnel de santé.", "# Deuxième cas : l’abandon", "Ce que ce livre appelle abandon. Le départ volontaire d’un conjoint qui refuse de revenir ou de remplir ses devoirs envers sa famille. Ce livre ne fixe pas de durée : on regarde la situation. Pour éviter qu’un conjoint se déclare abandonné trop vite, l’abandon se constate avec l’aide d’un pasteur, d’un conseiller ou, à défaut, de deux personnes de confiance, et non seul.", "Ce qui n’est pas un abandon. Une absence d’un commun accord pour le travail, les études ou la migration, une hospitalisation, une détention. Dans ces cas, le conjoint reste engagé même s’il est loin.", "Signes d’un abandon.", "Le départ est volontaire.", "Le conjoint refuse le dialogue ou le retour.", "Il ne soutient plus sa famille.", "Cette situation dure assez pour que son intention soit claire.", "Ce que dit la Bible. 1 Corinthiens 7:15 parle d’un conjoint non croyant qui s’en va. Les lectures sont présentées au chapitre 3.", "Avant de parler de divorce. Essayez de reprendre contact, sauf si vous avez peur de ce conjoint : dans ce cas, ne le contactez pas seul et passez par une personne de confiance. Demandez l’aide de la famille et d’un responsable religieux, et gardez la trace de vos démarches. Sans durée fixe, le risque est de décider trop vite : c’est pourquoi l’accompagnement compte.", "# Troisième cas : la violence ou le danger", "Si vous êtes en danger maintenant, votre sécurité passe avant tout le reste.", "Vous n’avez besoin de la permission de personne pour vous mettre en sécurité : ni de votre pasteur, ni de votre famille, ni d’un tribunal. Le critère de l’accompagnement demandé pour l’abandon ne s’applique pas ici. Appelez le 1308 (ligne verte gratuite) ou le 110 (police secours), ou allez chez une personne de confiance.", "Ce qu’est la violence. Des coups, une contrainte sexuelle, des menaces, une humiliation répétée, une privation imposée, un contrôle qui fait peur. Une dispute n’est pas une violence. La question utile est : ai-je peur de mon conjoint ?", "Ce que ce livre appelle danger. Une situation où un conjoint met gravement en danger la vie, la santé ou la sécurité de l’autre ou des enfants : violence physique ou sexuelle, menaces graves, abandon des enfants sans soin, ou addiction qui s’accompagne de violence ou de mise en danger. Une addiction seule n’ouvre pas ce cas : c’est une situation grave qui demande de l’aide, et un pasteur ou un conseiller peut aider à en juger.", "Ce que dit la Bible. Aucun verset ne dit en toutes lettres de divorcer en cas de violence. Cette position repose sur des principes : la protection de la personne, la condamnation de la violence. Ce livre l’assume comme sa lecture.", "Séparation d’abord, divorce ensuite. Quand il y a danger, la première étape est de se mettre en sécurité. La décision de divorcer vient après, avec un accompagnement.", "Ce qui peut aider.", "Parler à une personne de confiance.", "Trouver un lieu sûr, pour soi et pour les enfants.", "Garder les papiers importants en lieu sûr.", "Garder les preuves : certificat médical, photos, messages.", "Porter plainte : c’est un droit, et le pardon ne l’interdit pas.", "Se faire soigner si on est blessé.", "Se faire aider par un organisme spécialisé : le 1308 oriente les victimes de violences ; pour un enfant en danger, le 116.", "Pour l’entourage et l’Église. Ne dites jamais à une victime : « prie et reste. » Écoutez-la, croyez-la, et aidez-la à se mettre en sécurité.", "Et le retour ? Un retour n’est envisageable qu’avec trois conditions : la sécurité garantie, un changement prouvé dans la durée, et un accompagnement pastoral.", "# Ce que ces trois cas ont en commun", "Ils blessent le mariage au point que sa continuation devient très difficile. Mais ils ne donnent pas la même réponse : après une infidélité, on peut parfois reconstruire. Après un abandon, on ne peut pas reconstruire seul. Face à la violence, la sécurité passe avant la réconciliation."]}, {"id": "c5", "t": "5. Pardon, réconciliation, aide", "p": ["# Trois choses à ne pas confondre", "Pardonner : renoncer à la vengeance et à la rancune. C’est une décision du cœur. Ce livre la tient pour un devoir du chrétien dans tous les cas. Pardonner ne veut pas dire que ce qui s’est passé est acceptable, ni oublier, ni retourner vers un danger, ni renoncer à se protéger, à demander réparation ou à porter plainte.", "Se réconcilier : retrouver une relation. Cela demande deux personnes, et dépend du repentir de celui qui a fait le mal.", "Refaire confiance : elle se reconstruit par des actes, dans la durée. Elle ne se décrète pas.", "Une personne peut pardonner sans se réconcilier. Elle peut se réconcilier sans avoir encore retrouvé la confiance. Garder ces trois étapes distinctes évite beaucoup de souffrance.", "# Ce que la Bible dit du pardon", "Plusieurs textes appellent au pardon.", "> « Je ne te dis pas jusqu’à sept fois, mais jusqu’à soixante-dix fois sept fois. » (Matthieu 18:22)", "> « Soyez bons les uns envers les autres, compatissants, vous pardonnant réciproquement, comme Dieu vous a pardonné en Christ. » (Éphésiens 4:32)", "> « Supportez-vous les uns les autres, et, si l’un de vous a sujet de se plaindre de l’autre, pardonnez-vous réciproquement. De même que Christ vous a pardonné, pardonnez-vous aussi. » (Colossiens 3:13)", "Sur la croix, Jésus demande à son Père de pardonner à ceux qui le font mourir :", "> « Père, pardonne-leur, car ils ne savent ce qu’ils font. » (Luc 23:34)", "Un autre passage compte aussi : Luc 17:3-4 lie le pardon au repentir de l’autre. Les lecteurs divergent. Certains y voient une condition de la réconciliation, d’autres un appel à pardonner chaque fois que la personne revient. Ce livre retient que le pardon du cœur ne dépend pas du repentir de l’autre, mais que la réconciliation en dépend.", "# Pardonner prend du temps", "Le pardon n’est pas immédiat. Une personne blessée peut avoir besoin de semaines, de mois ou plus pour y arriver. Personne ne doit lui dire de pardonner vite pour prouver sa foi. Pardonner est un devoir, mais il se vit à un rythme humain, avec de l’aide.", "# La réconciliation", "Elle est possible quand plusieurs conditions sont réunies :", "Un repentir réel : la personne reconnaît ce qu’elle a fait, sans le minimiser ni accuser l’autre.", "De la transparence : elle accepte de rendre des comptes.", "Du temps : le changement se voit dans la durée, pas dans une promesse.", "Un accompagnement par un pasteur ou un conseiller.", "Ce que le chapitre 4 appelle « changement prouvé dans la durée » comprend les trois premiers points de cette liste. Pour un retour avec l’ex-conjoint, les conditions sont : sécurité garantie, changement prouvé dans la durée, accompagnement pastoral.", "# Quand la réconciliation n’est pas recommandée", "Quand il y a violence ou danger, tant que la sécurité n’est pas garantie.", "Quand la personne refuse de reconnaître le mal ou de changer.", "Quand les mêmes fautes se répètent sans changement réel.", "On peut pardonner et rester séparés, ou divorcés. Pardonner ne force jamais à retourner auprès de celui qui blesse.", "# Où chercher de l’aide", "Plusieurs personnes peuvent aider : un pasteur, un conseiller conjugal, un médiateur familial, un professionnel de la santé mentale. Choisissez quelqu’un qui vous écoute et qui ne vous impose pas sa décision. Quand ce livre parle d’accompagnement pastoral et que vous n’avez pas de pasteur, une personne mûre et de confiance peut jouer ce rôle. Méfiez-vous de quiconque vous presse de décider, ou vous demande de vous taire sur une violence.", "# Pour la famille et l’Église", "Écoutez avant de conseiller. Ne forcez ni le pardon, ni la réconciliation. Ne dites pas à une victime de « prier et rester ». Gardez pour vous ce que la personne vous confie.", "# Prendre le temps", "On prend rarement une bonne décision dans la crise. Laissez du temps à la colère, à la peur et au choc avant de décider, sauf quand la sécurité est en jeu : alors on agit d’abord pour se protéger.", "# Ce qu’il faut retenir", "Pardonner est un devoir. Se réconcilier est un chemin, qui demande deux personnes et un repentir réel. Refaire confiance demande du temps. Et dans tous les cas, personne ne doit rester seul."]}, {"id": "c6", "t": "6. Le remariage", "p": ["# La question", "Une personne divorcée peut-elle se remarier ? Les Églises répondent de façons très différentes, et ce chapitre ne cache pas ces désaccords. Il dit aussi clairement ce que ce livre retient.", "Il faut distinguer deux questions : les trois cas du chapitre 4 disent quand le divorce est permis, tandis que ce chapitre répond à une autre question, celle du remariage.", "# Ce que la Bible dit", "Plusieurs textes touchent au remariage : Matthieu 19:9, Marc 10:11-12, Luc 16:18, Romains 7:2-3 et 1 Corinthiens 7 (versets 11, 15 et 39). Lisez-les dans votre Bible. Trois lectures principales existent :", "Lecture stricte : tant que le premier conjoint est vivant, le remariage n’est pas permis. Elle s’appuie surtout sur Marc, Luc et Romains.", "Lecture de l’exception : la personne qui a subi une infidélité peut se remarier. Elle s’appuie sur Matthieu 19:9.", "Lecture plus large : d’autres situations graves, comme l’abandon, permettent aussi le remariage, et la grâce s’étend à ceux qui se repentent. Elle s’appuie sur 1 Corinthiens 7:15 et sur le principe du pardon.", "Le sens de ces passages est discuté.", "# La position de ce livre", "La personne qui a subi une infidélité, un abandon ou une violence peut se remarier. La personne fautive, ou celle qui a divorcé hors des trois cas, peut se remarier après un vrai repentir. Cette position repose sur le principe de la grâce, pas sur un verset qui le dit directement. Ce livre l’assume comme sa lecture. Le retour vers l’ex-conjoint reste possible aux conditions des chapitres 4 et 5 : sécurité garantie, changement prouvé dans la durée, accompagnement pastoral.", "Selon ce livre, divorcer hors des trois cas reste une faute. Il ne dit pas que c’est sans conséquence. Il dit que la grâce existe pour ceux qui se repentent.", "# L’objection la plus forte", "Marc 10:11-12, Luc 16:18 et Romains 7:2-3 parlent du remariage comme d’un adultère tant que le premier conjoint vit. Ceux qui lisent ainsi ont un argument sérieux, et ce livre ne le balaie pas. Sa réponse tient en trois points : le même Jésus fait une exception en Matthieu 19:9 ; Paul dit en 1 Corinthiens 7:15 que le croyant abandonné n’est pas lié ; et la grâce offerte à celui qui se repent ne s’arrête pas à une catégorie de fautes.", "Mais pour la personne fautive, cette position reste une lecture de ce livre, pas un verset. Une Église peut la refuser, et un pasteur n’est pas obligé de célébrer un remariage qu’il ne juge pas justifié.", "# Que veut dire un vrai repentir ?", "Un repentir n’est pas une formule. Il comprend :", "reconnaître sa part de responsabilité, sans accuser l’autre ;", "demander pardon quand c’est possible et sans danger pour l’autre ;", "réparer ce qui peut l’être : les enfants, les engagements financiers ;", "changer concrètement, dans la durée ;", "se laisser accompagner par un pasteur ou un conseiller.", "« Divorcer d’abord, se repentir ensuite » n’est pas un chemin que ce livre recommande. Le repentir est une transformation, pas un laissez-passer.", "# Avant de se remarier", "Guérir. Un nouveau mariage ne répare pas l’ancien.", "Penser aux enfants. Leur rythme compte autant que le vôtre.", "Ne pas fuir la solitude. Se remarier pour ne plus être seul est un mauvais motif.", "Se faire accompagner. Parlez avec un pasteur ou un conseiller avant de décider.", "Vérifier la situation légale. Attendez que le divorce soit bien prononcé, et renseignez-vous auprès d’un professionnel du droit sur les règles et les délais qui vous concernent.", "Ces conseils valent pour tous, chrétiens ou non.", "# Ceux qui sont déjà remariés", "Certains lecteurs sont déjà remariés, parfois depuis des années. Ce livre ne les condamne pas. Chaque personne reste dans son nouveau foyer : ce livre ne demande à personne de quitter son conjoint actuel ni de défaire sa situation. Ce que le chapitre dit du repentir les invite à reconnaître ce qui doit l’être devant Dieu et, si possible, devant l’autre, mais il ne remet pas en cause leur mariage actuel.", "Si votre conscience vous trouble, parlez-en à un pasteur de confiance : ce livre ne peut pas juger votre situation à votre place. Il ne vous demande de défaire aucun engagement pris envers votre conjoint actuel ni envers vos enfants.", "# Ce qu’il faut retenir", "Les Églises divergent sur le remariage. Ce livre retient qu’il est possible, pour la personne qui a subi, et pour les autres après un vrai repentir. Dans tous les cas, on prend le temps, on se fait accompagner, et on pense aux enfants. Pour ceux qui sont déjà remariés, chaque personne reste dans son nouveau foyer."]}, {"id": "c7", "t": "7. Après le divorce", "p": ["# Un deuil, pas seulement une procédure", "Un divorce ne se termine pas le jour où le jugement est prononcé. Il laisse un vide, souvent de la colère, de la tristesse, parfois du soulagement, et parfois tout cela en même temps. Ce que vous ressentez est normal. Prenez-le au sérieux, comme on prend au sérieux un deuil.", "# Les premiers temps", "Évitez les grandes décisions dans le choc : un déménagement lointain, un nouveau mariage, un changement de travail. Gardez des repères simples : dormir, manger, voir des personnes de confiance. Demandez de l’aide. Vous n’avez pas à tout porter seul.", "# Les enfants", "Les enfants vivent le divorce de leurs parents avec leurs propres mots et leurs propres peurs. Voici ce qui peut les aider :", "Leur dire la vérité, à la mesure de leur âge. Ils sentent quand on leur cache quelque chose.", "Leur dire que ce n’est pas leur faute. Beaucoup d’enfants se croient responsables.", "Ne pas les mettre au milieu. Ils ne sont ni des messagers, ni des juges, ni des confidents des adultes.", "Garder leurs repères : école, repas, habitudes, personnes qui comptent pour eux.", "Ne pas dénigrer l’autre parent devant eux, sauf quand il y a danger.", "Écouter leurs réactions : colère, silence, retour en arrière. Si un enfant va mal longtemps, demandez l’aide d’un professionnel.", "Si l’autre parent est violent ou met l’enfant en danger, la protection de l’enfant passe avant tout. Ce point rejoint le chapitre 4. Pour l’éducation d’un enfant difficile, le livre Enfants durs à cuire pourra aider.", "# Les questions pratiques : consultez un avocat", "La garde des enfants, la pension, le partage des biens, le logement : ces questions dépendent de la loi. Ce livre ne donne aucune règle juridique. Il vous recommande de consulter un avocat ou un service d’aide juridique dès que possible, avant de signer un document ou de prendre une décision définitive. Si vous n’avez pas les moyens de payer un avocat, demandez dans un tribunal, une mairie ou une association d’aide aux familles s’il existe une aide près de chez vous.", "Préparez vos documents importants : acte de mariage, actes de naissance des enfants, papiers d’identité, preuves de revenus.", "# La famille et l’entourage", "La famille peut aider ou peser. Certains vous soutiendront, d’autres vous jugeront ou voudront décider à votre place. Choisissez une ou deux personnes de confiance pour vous écouter. Ne laissez pas la honte ou la pression des autres décider à votre place, surtout pour des choix qui engagent les enfants ou votre sécurité.", "# L’Église et le regard des autres", "Pour l’Église. Accueillez les personnes divorcées sans les exclure et sans les juger. Ne répétez pas ce qu’elles vous ont confié. Demandez-vous ce dont elles ont besoin : une écoute, un repas, du temps, une aide concrète.", "Pour la personne divorcée. Ne vous isolez pas. Même si certains regards vous blessent, cherchez un lieu où vous êtes accueilli, et des personnes qui vous soutiennent.", "# Reconstruire", "Reconstruire se fait pas à pas : retrouver un rythme, un travail stable, un équilibre financier, des amitiés, une santé. Ce n’est pas une compétition, et vous n’avez pas à aller vite. Un nouveau mariage ne guérit pas l’ancien : le chapitre 6 en parle. Si le deuil dure ou devient trop lourd, un professionnel de la santé mentale peut vous aider.", "# La foi après le divorce", "Beaucoup de croyants se demandent si Dieu les a abandonnés. La Bible dit que l’Éternel est proche de ceux qui ont le cœur brisé.", "> « L’Éternel est près de ceux qui ont le cœur brisé, et il sauve ceux qui ont l’esprit dans l’abattement. » (Psaume 34:19, ou 34:18 selon les traductions)", "Reconnaître sa part de responsabilité, quand elle existe, n’est pas la même chose que vivre dans la honte. L’une aide à avancer, l’autre écrase.", "# Ce qu’il faut retenir", "Un divorce est un deuil. Prenez le temps. Protégez les enfants. Demandez de l’aide, juridique, humaine et spirituelle. Et sachez que votre vie ne s’arrête pas là."]}, {"id": "c8", "t": "Conclusion : un message d’espoir", "p": ["Si vous avez lu ce livre jusqu’ici, c’est que ce sujet vous touche. Peut-être par votre propre histoire, peut-être par celle d’un proche. Quoi que vous viviez, une chose reste vraie : un divorce, ou la peur d’un divorce, ne dit pas ce que vous valez.", "Ce livre a essayé de dire quatre choses simples :", "Votre sécurité passe avant tout. Si vous avez peur, mettez-vous à l’abri et demandez de l’aide.", "Le pardon et l’aide existent. Pardonner est un chemin, se réconcilier en est un autre, et personne ne doit les parcourir seul.", "Le temps compte. On décide mal dans le choc. On reconstruit pas à pas.", "Vous n’êtes pas seul. Des personnes, des services et, pour ceux qui croient, un Dieu proche de ceux qui ont le cœur brisé.", "Ce livre ne promet pas que tout se répare, ni que tout ira vite. Certains mariages se retrouvent, d’autres non. Mais une vie peut se reconstruire, et beaucoup de personnes en sont la preuve.", "Si vous ne devez faire qu’une chose après avoir fermé ce livre, faites celle-ci : parlez cette semaine à une personne de confiance. Un pasteur, un conseiller, un parent, un ami. Ne portez pas cela en silence.", "Le mariage n’est pas un jeu, il faut y entrer quand on est vraiment prêt. Bonne chance à chacun et que le Seigneur veille sur vous."]}];
+const DANGER={"id": "danger", "t": "Si vous êtes en danger", "free": 1, "p": ["Si vous êtes en danger maintenant, votre sécurité passe avant tout le reste.", "Vous n’avez besoin de la permission de personne pour vous mettre à l’abri : ni de votre pasteur, ni de votre famille, ni d’un tribunal. Appelez les secours ou une personne proche sans attendre.", "# Numéros en Côte d’Ivoire", "1308 : ligne verte gratuite, violences basées sur le genre.", "116 : enfants en danger.", "110 : police secours.", "Si un numéro ne répond pas, rendez-vous au commissariat ou chez une personne de confiance.", "# Ce qu’est la violence", "Des coups, une contrainte sexuelle, des menaces, une humiliation répétée, une privation imposée, un contrôle qui fait peur. Une dispute n’est pas une violence. La question utile est : ai-je peur de mon conjoint ?", "# Ce que ce livre appelle danger", "Une situation où un conjoint met gravement en danger la vie, la santé ou la sécurité de l’autre ou des enfants : violence physique ou sexuelle, menaces graves, abandon des enfants sans soin, ou addiction qui s’accompagne de violence ou de mise en danger.", "# Séparation d’abord, divorce ensuite", "Quand il y a danger, la première étape est de se mettre en sécurité. La décision de divorcer vient après, avec un accompagnement.", "# Ce qui peut aider", "Parler à une personne de confiance. Trouver un lieu sûr, pour vous et pour les enfants. Garder les papiers importants en lieu sûr. Garder les preuves : certificat médical, photos, messages. Porter plainte est un droit, et le pardon ne l’interdit pas. Vous faire soigner si vous êtes blessé.", "# Pour l’entourage et l’Église", "Ne dites jamais à une victime : « prie et reste ». Écoutez-la, croyez-la, et aidez-la à se mettre en sécurité."]};
+const HASHES=["e0f52fb980f006ad46a02ba5423db8a9dd0208680aded6212c79adbc06a7194f", "85475faf1d69eb416fff5e249d2ca90ae2792e4967d4d18da881ed9e018d6158", "46d8b80e1a51f0db86ae60847c0f1635df8a09503a94e9f63c0f6a816cbcbdab", "3c9b35c03a33c49dc4567ce9f44273671011dea12d9c82ad83e8bfe23a1c1be4", "bdbeb6f299a1ddbdce3269b39164d0adfdf7663e84afef6afe2e19edb37e7b3c", "ed9177eb19274f4ac00ec51d1687181408a5ccade24419be5eac0309d818b6ff", "f5d2a1a581add5d671c2efc2d0224f9cc3a90763b7321496fdb4766880a49fc3", "03820a3d655a9ec638ebcc5bbdf901554e1e174b0f19c562cf789db64af09bf7", "443b56d0cd27e6f7d05a19896491ec08e1c3889554635aa76dbce5dc9313f296", "77fce34ba114a49f82b4b621b42abdde564106f1ea7947d855470914730ab060", "41d01d2fd954cb7250691461e3f826e412f62daa0b435d694e5894f5be4bdefe", "a5ac4c13b4840307dfb850c27eccb2fe84b135bf2957ad192aeeb4ce7213756e", "0f578f41fccfb3c7f02ac7a4378111ecace5ac6943b7610ffe6c3b9b6e6e1d8b", "04df54f346dbf40ed7025bcb719cb2ef9f0b580c978158798d581c296a720483", "a48309a96e946f30250c46fde8e1fb40be3815636d07aa449c166f669a99d8bf", "48953c3dde92c7d676fb59567da3a4055a84026cb5342cf1c611ddea31204050", "4278f4a1e43f91d8f240c10c40013c2d4c4a654574f4867229374b237e31ec1c", "b7989eb06ed218100294e8c61cc8892f9691c0e7ab7fac1a65daefafd63e06f0", "67846c7579e04b9daf0976360624641f91d6c573baf1cc98ac3e468024452226", "7371158bd3368c94c888d3e535b89b4bfa0719c24cf8815afa405e76c631d652", "a17148540ca18fa66e21fa9f8a7e97d2f785c73587605227c41c9bf6e256e4b6", "ace301e503a34445bf4195df40a8d3649583da8aae1b7f63e8548cc4d8a3e628", "3f215f825264aa61d3988249d3c51a39448c8a6ce39bec9ffa4f9091f7cad226", "1948393698edd2adc3830ac4607b2f9f5ea3882fcfe71633ed7e50d748c0902b", "1d699c6acff934d4ff92b0161bd341f37d864ae259acefba2f2bdd496db9181a", "fa06249fe8dfd371df87e985a212d5b3f029bbb4ef54250add5030ae6b793020", "cd02f99d186accbef5cf397ac8683a9c8f53505b462775987bb9c60e0f0c374c", "95c83aa5081acdd7e362c95a73d97a2f4829c90c9bdb87fe3a100a0a39b13903", "b331431ce843317527b50b8787dac4b269d1551bbaa5523ba0a05d9673795117", "b41e6d4f9004c1691c1d7916f1bd420736a627329d8e5b07f5273b0a0c8bbe48"];
+const $=s=>document.querySelector(s);
+const V=["home","read","reader","code"];
+const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let cur=null,from="home";
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+const ok=()=>ls("pf_ok")==="1";
+function show(v){V.forEach(x=>$("#"+x).hidden=x!==v);
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===(v==="reader"?(cur&&cur.id==="danger"?"danger":"read"):v)));
+ $("#player").hidden=v!=="reader";if(v!=="reader")stopAudio();window.scrollTo(0,0)}
+function list(){const l=$("#list");l.textContent="";DATA.forEach(s=>{const b=document.createElement("button");b.className="row";
+ const t=document.createElement("span");t.textContent=s.t;const m=document.createElement("small");m.textContent=(s.free||ok())?"Ouvert":"Code requis";
+ b.append(t,m);b.onclick=()=>open(s,"read");l.append(b)})}
+function open(s,f){if(!(s.free||ok())){show("code");say("Ce chapitre demande le code d’activation.");return}
+ cur=s;from=f;$("#rt").textContent=s.t;const b=$("#body");b.textContent="";
+ s.p.forEach(x=>{const h=x.startsWith("# "),q=x.startsWith("> ");const e=document.createElement(h?"h3":"p");if(q)e.className="q";e.textContent=h?x.slice(2):(q?x.slice(2):x);b.append(e)});
+ stopAudio();$("#status").textContent="";setBtn();pnav();show("reader")}
+function idx(){return cur?DATA.findIndex(s=>s.id===cur.id):-1}
+function pnav(){const i=idx();document.querySelectorAll("#pv1,#pv2").forEach(b=>b.hidden=i<=0);document.querySelectorAll("#nx1,#nx2").forEach(b=>b.hidden=i<0||i>=DATA.length-1)}
+function go(d){const n=DATA[idx()+d];if(n)open(n,"read")}
+function say(m){$("#msg").textContent=m;$("#status").textContent=m}
+async function sha(s){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+$("#go").onclick=async()=>{const c=$("#cin").value.trim().toUpperCase();
+ if(!c){say("Entrez votre code.");return}
+ try{if(HASHES.includes(await sha(c))){ls("pf_ok","1");say("Code accepté : tous les chapitres sont ouverts.");list()}else say("Code incorrect. Vérifiez les lettres et les tirets.")}
+ catch(e){say("Activation impossible dans ce navigateur. Ouvrez l’application dans Chrome.")}};
+/* Lecture audio : petits morceaux, voix française, avance même si le téléphone n'envoie pas « fin » */
+let Q=[],qi=0,state="idle",tok=0,wd=null,poll=null,tries=0,errs=0,refs=[],VOICE=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));
+ VOICE=v.find(x=>/fr[-_]FR/i.test(x.lang)&&x.localService)||v.find(x=>/fr[-_]FR/i.test(x.lang))||v[0]||null}catch(e){}}
+if("speechSynthesis" in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function chunks(t){const p=t.match(/[^.!?;:]+[.!?;:]*\s*/g)||[t],o=[];let c="";
+ p.forEach(x=>{if(c&&(c+x).length>140){o.push(c.trim());c=x}else c+=x});if(c.trim())o.push(c.trim());
+ /* phrases trop longues : coupées aux virgules puis aux mots (le moteur du téléphone en perd parfois) */
+ const hard=s=>{const out=[];let k="";s.split(" ").forEach(w=>{if(k&&(k+" "+w).length>170){out.push(k);k=w}else k=k?k+" "+w:w});if(k)out.push(k);return out};
+ const r=[];o.forEach(s=>{if(s.length<=200){r.push(s);return}
+  let k="";s.split(/(?<=,)\s+/).forEach(x=>{if(k&&(k+" "+x).length>160){r.push(...(k.length>200?hard(k):[k]));k=x}else k=k?k+" "+x:x});
+  if(k)r.push(...(k.length>200?hard(k):[k]))});
+ return r}
+function build(){Q=[];document.querySelectorAll("#body h3,#body p").forEach(e=>chunks(e.textContent).forEach(t=>Q.push({e,t})))}
+function clearNow(){document.querySelectorAll(".now").forEach(e=>e.classList.remove("now"))}
+function mark(e){clearNow();e.classList.add("now");e.scrollIntoView({block:"center",behavior:reduced?"auto":"smooth"})}
+function setBtn(){$("#play").textContent=state==="playing"?"Pause":(state==="paused"?"Reprendre":"Écouter")}
+/* Écran allumé pendant l'écoute (sinon le téléphone coupe la voix) */
+let WL=null;
+async function wlOn(){try{if("wakeLock" in navigator&&!WL){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}catch(e){WL=null}}
+function wlOff(){try{if(WL)WL.release()}catch(e){}WL=null}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){if(state==="playing"){pause();$("#status").textContent="Lecture en pause : l’écran s’est éteint. Appuyez sur Reprendre."}}
+ else if(state==="playing")wlOn()});
+function play(){if(!("speechSynthesis" in window)){say("Ce navigateur ne lit pas à voix haute. Ouvrez l’application dans Chrome.");return}
+ if(state==="idle"){build();qi=0}
+ state="playing";tries=0;errs=0;setBtn();wlOn();$("#status").textContent="";const my=++tok;try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>next(my),300)}
+function pause(){state="paused";tok++;clearTimeout(wd);clearInterval(poll);try{speechSynthesis.cancel()}catch(e){}wlOff();setBtn()}
+function stopAudio(){state="idle";tok++;clearTimeout(wd);clearInterval(poll);try{speechSynthesis.cancel()}catch(e){}wlOff();clearNow();setBtn()}
+/* « Passage » : saute au paragraphe précédent / suivant, en lecture, en pause ou à l'arrêt */
+function skip(d){if(!("speechSynthesis" in window))return;
+ const wasIdle=state==="idle";if(wasIdle){build();state="paused"}
+ if(!Q.length){state="idle";return}
+ qi=Math.min(qi,Q.length-1);const cE=Q[qi].e,first=Q.findIndex(x=>x.e===cE);let t;
+ if(d>0){t=Q.findIndex((x,i)=>i>qi&&x.e!==cE);
+  if(t<0){const n=nextChapter();
+   if(n&&(n.free||ok())){open(n,from);play()}
+   else{if(wasIdle)state="idle";$("#status").textContent="C’est le dernier passage de ce chapitre."}
+   return}}
+ else{t=qi>first?first:(first>0?Q.findIndex(x=>x.e===Q[first-1].e):0)}
+ qi=t;
+ if(wasIdle||state==="playing")play();
+ else{mark(Q[t].e);$("#status").textContent="Position changée. Appuyez sur Reprendre."}}
+function nextChapter(){const i=cur?DATA.findIndex(x=>x.id===cur.id):-1;return i>=0?DATA[i+1]:null}
+function next(my){if(my!==tok)return;
+ if(qi>=Q.length){const n=nextChapter();
+  if(!n){stopAudio();$("#status").textContent="Lecture terminée.";return}
+  if(!(n.free||ok())){stopAudio();$("#status").textContent="Fin du chapitre. Le chapitre suivant demande le code d’activation.";return}
+  open(n,from);play();return}
+ const it=Q[qi],idx=qi,u=new SpeechSynthesisUtterance(it.t);
+ refs.push(u);if(refs.length>8)refs.shift();
+ u.lang="fr-FR";if(VOICE)u.voice=VOICE;u.rate=.95;
+ let started=false,done=false,t0=0,quiet=0;
+ const minMs=Math.max(1500,it.t.length*40/u.rate),hardMs=it.t.length*150/u.rate+8000;
+ const go=bad=>{if(done||my!==tok)return;done=true;clearTimeout(wd);clearInterval(poll);
+  if(bad){errs++;if(errs>3){stopAudio();$("#status").textContent="Pas de son. Vérifiez le volume et la voix française du téléphone.";return}}
+  qi=idx+1;setTimeout(()=>next(my),200)};
+ const begin=()=>{if(started||done||my!==tok)return;started=true;t0=Date.now();tries=0;errs=0;clearTimeout(wd);
+  mark(it.e);$("#status").textContent="Lecture "+(idx+1)+" / "+Q.length;
+  /* filet de sécurité : on ne coupe jamais une phrase tant que le moteur parle encore */
+  const guard=()=>{if(done||my!==tok)return;
+   if(speechSynthesis.speaking&&Date.now()-t0<hardMs){wd=setTimeout(guard,2000);return}
+   try{speechSynthesis.cancel()}catch(e){}go(false)};
+  wd=setTimeout(guard,Math.max(4000,it.t.length*130/u.rate+6000));
+  /* sans signal « fin » : on avance seulement si le moteur est silencieux 3 contrôles de suite */
+  clearInterval(poll);poll=setInterval(()=>{if(done||my!==tok){clearInterval(poll);return}
+   if(Date.now()-t0>minMs&&!speechSynthesis.speaking&&!speechSynthesis.pending){if(++quiet>=3)go(false)}else quiet=0},500)};
+ u.onstart=begin;u.onend=()=>go(false);u.onerror=()=>go(true);
+ clearTimeout(wd);
+ wd=setTimeout(()=>{if(started||done||my!==tok)return;
+  if(speechSynthesis.speaking){begin();return}
+  u.onstart=u.onend=u.onerror=null;try{speechSynthesis.cancel()}catch(e){}tries++;
+  if(tries>2){stopAudio();$("#status").textContent="Pas de son. Vérifiez le volume et la voix française du téléphone."}
+  else setTimeout(()=>next(my),400)},3500);
+ /* file vide avant de parler : évite qu'une phrase en attente soit lue en retard ou perdue */
+ const fire=()=>{if(my!==tok||done)return;speechSynthesis.speak(u)};
+ if(speechSynthesis.speaking||speechSynthesis.pending){try{speechSynthesis.cancel()}catch(e){}setTimeout(fire,150)}else fire()}
+$("#play").onclick=()=>state==="playing"?pause():play();
+$("#stop").onclick=stopAudio;
+$("#bk").onclick=()=>skip(-1);$("#fw").onclick=()=>skip(1);
+function fs(d){const n=Math.min(26,Math.max(15,(parseInt(ls("pf_fs"))||18)+d));ls("pf_fs",n);document.documentElement.style.setProperty("--fs",n+"px")}
+$("#fm").onclick=()=>fs(-1);$("#fp").onclick=()=>fs(1);
+function theme(t){document.body.classList.toggle("day",t==="day");$("#th").textContent=t==="day"?"Nuit":"Jour";ls("pf_th",t)}
+$("#th").onclick=()=>theme(document.body.classList.contains("day")?"night":"day");
+["#pv1","#pv2"].forEach(s=>$(s).onclick=()=>go(-1));["#nx1","#nx2"].forEach(s=>$(s).onclick=()=>go(1));
+$("#back").onclick=()=>{show(from==="home"?"home":"read")};
+$("#start").onclick=()=>open(DATA[0],"home");
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;
+ if(v==="danger"){open(DANGER,"home")}else{if(v==="read")list();show(v)}});
+fs(0);theme(ls("pf_th")||"night");list();show("home");
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
