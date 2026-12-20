@@ -9,11 +9,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#181e28;color:#f2f2f2;
 canvas#c{position:fixed;inset:0;width:100%;height:100%}
 .mir{position:fixed;top:6px;background:#000;border:3px solid #2a2f38;border-radius:8px}
 #ml{left:6px;width:21vw;height:16vh}#mc{left:50%;transform:translateX(-50%);width:24vw;height:14vh}#mr{right:6px;width:21vw;height:16vh}
-button{font:inherit;color:#fff;background:rgba(24,30,40,.82);border:2px solid #6b7686;border-radius:12px;min-height:46px;min-width:46px;padding:0 10px}
+button{font:inherit;color:#fff;background:rgba(58,70,96,.92);border:2px solid #9fb0c8;border-radius:12px;min-height:46px;min-width:46px;padding:0 10px}
 .hud{position:fixed}
 #ign{left:8px;top:21vh;width:92px;height:92px;border-radius:50%;border-width:4px;font-weight:700;line-height:1.1}
 #ign.on{border-color:#4cd964;box-shadow:0 0 14px #4cd964}
-#spd{left:112px;top:21vh;font-size:30px;font-weight:700}#dst{left:112px;top:calc(21vh + 40px);font-size:16px;color:#c9d1dc}
+#mn{right:8px;top:21vh}#spd{left:112px;top:21vh;font-size:30px;font-weight:700}#dst{left:112px;top:calc(21vh + 40px);font-size:16px;color:#c9d1dc}
 #gas{right:10px;bottom:10px;width:120px;height:120px;background:#2d7d46;font-size:18px;font-weight:700}
 #brk{right:140px;bottom:10px;width:100px;height:100px;background:#a02d2d;font-size:16px;font-weight:700}
 #gr{left:10px;bottom:10px;width:84px;height:84px;font-size:26px;font-weight:700}
@@ -38,14 +38,14 @@ input[type=range]{width:200px}
 <div class="hud" id="tilt"><i id="tk"></i></div><div class="hud" id="deg"></div>
 <button class="hud" id="ign">Moteur<br>éteint</button>
 <div class="hud" id="spd">0 km/h</div><div class="hud" id="dst"></div><div class="hud" id="toast"></div>
-<button class="hud" id="gr">D</button>
+<button class="hud" id="mn">Menu</button><button class="hud" id="gr">D</button>
 <button class="hud" id="brk">Frein</button><button class="hud" id="gas">Accélérer</button>
 <div class="hud" id="bar"><button id="sl" class="sg">◀</button><button id="hn">Klaxon</button><button id="wp">Essuie-glaces</button><button id="nt">Nuit</button><button id="cm">Vue : arrière</button><button id="cal">Calibrer</button><button id="sr" class="sg">▶</button></div>
 <div id="menu"><h1>Routier d'Europe</h1>
 <h2>Véhicule</h2><div class="row" id="vl"></div>
 <h2>Circuit</h2><div class="row" id="tl"></div>
 <h2>Sensibilité de l'inclinaison</h2><input type="range" id="sens" min="10" max="40" value="22">
-<div class="row"><button id="go">Démarrer</button><button id="iv">Inverser le sens</button></div>
+<div class="row"><button id="resume" style="display:none">Reprendre</button><button id="go">Démarrer</button><button id="iv">Inverser le sens</button></div>
 <p class="note">Tenez le téléphone à l'horizontale comme un volant : le calibrage se fait 2 secondes après Démarrer, puis avec le bouton Calibrer. Appuyez sur Moteur, attendez le démarrage, puis accélérez. Au bout du circuit, arrêtez-vous devant l'entrepôt, à droite.</p></div>
 <div id="end"><h1>Livraison réussie</h1><p id="res"></p><div class="row"><button id="again">Rejouer</button><button id="tomenu">Menu</button></div></div>
 <script>
@@ -57,7 +57,7 @@ const T=[
 {n:'Madrid → Valence',L:7000,g:['#cfa95c','#c39e52'],sk:['#2f86d6','#f6e2b8'],hl:['#c28a5a','#a8703f'],ob:['cactus','rock','rock','pole'],amp:1.25,tr:.6},
 {n:'Rome → Naples',L:9000,g:['#3f9068','#38855f'],sk:['#3aa6e8','#d9f0fb'],hl:['#8aa0b8','#6c86a2'],ob:['pine','house','pine','pole'],amp:1,tr:1.2,sea:1}];
 const st=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-let vk='truck',tk=0,inv=st('rr_inv')==='1'?-1:1,rng=+(st('rr_rng')||22),s=null,run=false,last=0,AC,OFF=0,fr=0,roll=0,sm=0,gx=0,gy=9.8,nu=[0,9.8],lastEv=0;
+let vk='truck',tk=0,inv=st('rr_inv2')==='1'?1:-1,rng=+(st('rr_rng')||22),s=null,run=false,last=0,AC,OFF=0,fr=0,roll=0,sm=0,gx=0,gy=9.8,nu=[0,9.8],lastEv=0;
 const curve=p=>(Math.sin(p/(280+tk*70))*.9+Math.sin(p/(120+tk*25)+tk)*.45)*T[tk].amp;
 const steer=()=>sm;
 addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;lastEv=performance.now();gx=g.x;gy=g.y;
@@ -94,7 +94,7 @@ function up(dt){const v=s.v,tr=s.t;s.time+=dt;
  if(!s.done&&s.pos>=tr.L-20&&Math.abs(s.sp)<4&&s.x>.55){s.done=1;run=false;$('#res').textContent='Temps : '+(s.time|0)+' s. Chocs : '+s.dmg+'.';$('#end').style.display='flex'}
  s.tick+=dt;if((s.sl||s.sr)&&s.tick>.5){s.tick=0;s.bl=!s.bl;tone(1200,.03,'square',.05)}
  if(s.mt>0){s.mt-=dt;if(s.mt<=0)$('#toast').style.display='none'}}
-const VW=[{h:.4,K:26},{h:.46,K:26},{h:.52,K:26},{h:.2,K:48}],NM=['arrière','cabine','capot','hauteur'];
+const VW=[{h:.36,K:26},{h:.46,K:26},{h:.52,K:26},{h:.2,K:48}],NM=['arrière','cabine','capot','hauteur'];
 const hy=()=>H*VW[s.cam].h,K=()=>VW[s.cam].K,hw=t=>t*W*.46,cx=t=>W/2+OFF*(1-t)*(1-t)*W*.5-s.x*hw(t);
 function proj(dz,u){const t=K()/(K()+dz);return{t,x:cx(t)+u*hw(t),y:hy()+t*(H-hy())}}
 function rr(g,x,y,w,h,r,c){g.fillStyle=c;g.beginPath();r=Math.min(r,w/2,h/2);g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()}
@@ -139,10 +139,10 @@ function draw(){const Y=hy(),v=s.v,tr=s.t;OFF=curve(s.pos+30);fr++;
  for(let i=Math.floor(s.pos/36);i<Math.floor(s.pos/36)+14;i++)for(let sd=-1;sd<=1;sd+=2){if(sd<0&&tr.sea)continue;const z=i*36+((i*17)%9);it.push({dz:z-s.pos,u:sd*(1.4+((i*13+sd)&3)*.2),k:tr.ob[(i*7+(sd>0?3:0))&3]})}
  s.cars.forEach(c=>it.push({dz:c.z-s.pos,u:c.u,c}));
  it.filter(o=>o.dz>1&&o.dz<600).sort((a,b)=>b.dz-a.dz).forEach(o=>{const p=proj(o.dz,o.u);if(o.c)veh(X,o.c.ty,p.x,p.y,hw(p.t)*.3,o.c.c,o.c.v<0,0,s.cam===3);else if(o.k)prop(X,o.k,p.x,p.y,hw(p.t)*.8);else o.f(p)});
- if(s.cam===0)veh(X,vk,W/2,H*.95,W*.17*v.w/.3,v.col,0,s.br,0);
- else if(s.cam===3)veh(X,vk,W/2,H*.9,W*.12*v.w/.3,v.col,0,s.br,1);
- else if(s.cam===1){X.fillStyle='#12161d';X.beginPath();X.moveTo(0,H);X.lineTo(0,H*.8);X.quadraticCurveTo(W/2,H*.7,W,H*.8);X.lineTo(W,H);X.fill();X.fillStyle='#0c0f14';X.beginPath();X.moveTo(0,0);X.lineTo(W*.07,0);X.lineTo(W*.02,H*.8);X.lineTo(0,H*.8);X.fill();X.beginPath();X.moveTo(W,0);X.lineTo(W*.93,0);X.lineTo(W*.98,H*.8);X.lineTo(W,H*.8);X.fill();
-  X.save();X.translate(W/2,H*1.02);X.rotate(steer()*.8);X.strokeStyle='#222';X.lineWidth=H*.035;X.beginPath();X.arc(0,0,H*.26,Math.PI,2*Math.PI);X.stroke();X.strokeStyle='#e0701a';X.lineWidth=4;X.beginPath();X.moveTo(0,-H*.26);X.lineTo(0,-H*.22);X.stroke();X.restore()}
+ if(s.cam===0)veh(X,vk,W/2,H*.97,W*.095*v.w/.3,v.col,0,s.br,0);
+ else if(s.cam===3)veh(X,vk,W/2,H*.93,W*.085*v.w/.3,v.col,0,s.br,1);
+ else if(s.cam===1){X.fillStyle='#241c16';X.beginPath();X.moveTo(0,H);X.lineTo(0,H*.8);X.quadraticCurveTo(W/2,H*.74,W,H*.8);X.lineTo(W,H);X.fill();X.strokeStyle='#8a6a3a';X.lineWidth=3;X.beginPath();X.moveTo(0,H*.8);X.quadraticCurveTo(W/2,H*.74,W,H*.8);X.stroke();X.fillStyle='#0c0f14';X.beginPath();X.moveTo(0,0);X.lineTo(W*.07,0);X.lineTo(W*.02,H*.8);X.lineTo(0,H*.8);X.fill();X.beginPath();X.moveTo(W,0);X.lineTo(W*.93,0);X.lineTo(W*.98,H*.8);X.lineTo(W,H*.8);X.fill();
+  X.save();X.translate(W/2,H*.9);X.rotate(steer()*.8);X.strokeStyle='#111';X.lineWidth=H*.03;X.beginPath();X.arc(0,0,H*.2,Math.PI*1.15,Math.PI*1.85);X.stroke();X.strokeStyle='#e0701a';X.lineWidth=4;X.beginPath();X.moveTo(0,-H*.2);X.lineTo(0,-H*.16);X.stroke();X.restore()}
  else{X.fillStyle=v.col;X.beginPath();X.moveTo(W*.18,H);X.lineTo(W*.34,H*.8);X.lineTo(W*.66,H*.8);X.lineTo(W*.82,H);X.fill();X.fillStyle='rgba(255,255,255,.18)';X.beginPath();X.moveTo(W*.34,H*.8);X.lineTo(W*.66,H*.8);X.lineTo(W*.6,H*.86);X.lineTo(W*.4,H*.86);X.fill();X.fillStyle='#111';X.fillRect(W*.4,H*.92,W*.2,H*.08);X.fillStyle='#ffeaa0';X.beginPath();X.arc(W*.27,H*.93,H*.035,0,7);X.arc(W*.73,H*.93,H*.035,0,7);X.fill()}
  if(s.wip){X.strokeStyle='#111';X.lineWidth=6;const a=-Math.PI/2+Math.sin(s.time*5)*.9;X.beginPath();X.moveTo(W/2,H);X.lineTo(W/2+Math.cos(a)*H*.7,H+Math.sin(a)*H*.7);X.stroke();X.fillStyle='rgba(160,200,255,.5)';for(let i=0;i<14;i++)X.fillRect((i*97+fr*3)%W,(i*53+fr*7)%H,2,9)}
  if(s.night){X.fillStyle='rgba(0,0,25,.6)';X.fillRect(0,0,W,H);X.globalCompositeOperation='lighter';const r=X.createRadialGradient(W/2,H*.75,10,W/2,H*.5,W*.45);r.addColorStop(0,'rgba(255,240,180,.4)');r.addColorStop(1,'rgba(255,240,180,0)');X.fillStyle=r;X.fillRect(0,0,W,H);X.globalCompositeOperation='source-over'}
@@ -163,14 +163,16 @@ $('#cm').onclick=()=>{s.cam=(s.cam+1)%4;$('#cm').textContent='Vue : '+NM[s.cam]}
 function fillMenu(){const a=$('#vl'),b=$('#tl');a.textContent=b.textContent='';
  Object.keys(V).forEach(k=>{const e=document.createElement('button');e.textContent=V[k].n;e.className=k===vk?'sel':'';e.onclick=()=>{vk=k;fillMenu()};a.append(e)});
  T.forEach((t,i)=>{const e=document.createElement('button');e.textContent=t.n;e.className=i===tk?'sel':'';e.onclick=()=>{tk=i;fillMenu()};b.append(e)})}
-function go(){newGame();roll=0;sm=0;$('#menu').style.display='none';$('#end').style.display='none';$('#gr').textContent='D';$('#cm').textContent='Vue : arrière';$('#ign').className='hud';$('#ign').innerHTML='Moteur<br>éteint';
+function go(){newGame();$('#resume').style.display='none';roll=0;sm=0;$('#menu').style.display='none';$('#end').style.display='none';$('#gr').textContent='D';$('#cm').textContent='Vue : arrière';$('#ign').className='hud';$('#ign').innerHTML='Moteur<br>éteint';
  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}
  try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
  aud();run=true;last=performance.now();toast('Tenez le téléphone comme un volant : calibrage dans 2 s');requestAnimationFrame(loop);
  setTimeout(()=>{if(!run)return;calib();if(performance.now()-lastEv>3000)toast('Pas de capteur d\u2019inclinaison. Chrome > réglages du site > Capteurs de mouvement : Autoriser')},2000)}
-$('#go').onclick=go;$('#again').onclick=go;$('#tomenu').onclick=()=>{$('#end').style.display='none';$('#menu').style.display='flex'};
-const ivt=()=>$('#iv').textContent=inv<0?'Sens inversé : rétablir':'Inverser le sens';
-$('#iv').onclick=()=>{inv*=-1;try{localStorage.setItem('rr_inv',inv<0?'1':'0')}catch(e){}ivt()};ivt();
+$('#mn').onclick=()=>{if(!s||!run)return;run=false;if(AC)eg.gain.value=0;s.gas=s.br=s.horn=0;$('#resume').style.display='inline-block';$('#menu').style.display='flex'};
+$('#resume').onclick=()=>{$('#menu').style.display='none';run=true;last=performance.now();requestAnimationFrame(loop)};
+$('#go').onclick=go;$('#again').onclick=go;$('#tomenu').onclick=()=>{$('#resume').style.display='none';$('#end').style.display='none';$('#menu').style.display='flex'};
+const ivt=()=>$('#iv').textContent=inv>0?'Sens inversé : rétablir':'Inverser le sens';
+$('#iv').onclick=()=>{inv*=-1;try{localStorage.setItem('rr_inv2',inv>0?'1':'0')}catch(e){}ivt()};ivt();
 $('#sens').value=rng;$('#sens').oninput=e=>{rng=+e.target.value;try{localStorage.setItem('rr_rng',rng)}catch(x){}};
 fillMenu();newGame();draw();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
